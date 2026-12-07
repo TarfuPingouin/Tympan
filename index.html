@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   Tympan : entraînement à la lecture au son et à la manipulation du Morse (méthode Koch).
-  Copyright (C) 2026, les auteurs de Tympan.
+  Inspiré de LCWO (lcwo.net) de Fabian Kurz, DJ5CW, à qui revient le mérite des idées reprises.
+  Copyright (C) 2026, l’auteur de Tympan.
 
   Ce programme est un logiciel libre : vous pouvez le redistribuer et le modifier
   selon les termes de la GNU General Public License, version 3 ou toute version
@@ -15,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="application-version" content="2.6.0">
+<meta name="application-version" content="2.20.2">
 <title>Tympan</title>
 <meta name="application-name" content="Tympan">
 <meta name="apple-mobile-web-app-title" content="Tympan">
@@ -41,12 +42,28 @@
   --danger:#FF8A80;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
   --ok:#2B9E5A;
+  --backdrop:rgba(4,10,15,.72);
   color-scheme:dark;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){color-scheme:dark} }
+/* Thème clair « Crème » : carnet d’atelier sur papier crème, accent bleu pétrole */
+:root[data-theme="light"]{
+  --bg:#F1EBDD;
+  --surface:#FBF8F1;
+  --surface-2:#ECE4D2;
+  --line:#DBD0B9;
+  --text:#2A2419;
+  --muted:#776A54;
+  --accent:#0B6E99;
+  --accent-ink:#FFFFFF;
+  --danger:#B3261E;
+  --ok:#2E7D4F;
+  --shadow:0 1px 2px rgba(60,45,20,.08),0 10px 28px rgba(60,45,20,.12);
+  --backdrop:rgba(42,36,25,.45);
+  color-scheme:light;
+}
 :root[data-theme="dark"]{color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
@@ -60,6 +77,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line);min-height:52px}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);font:600 21px/1 var(--font-cond);letter-spacing:.01em}
 .brand svg{width:30px;height:30px;flex:none;display:block}
+.logo .l-bg{fill:var(--surface-2)}
+.logo .l-fill{fill:var(--accent)}
+.logo .l-st{fill:none;stroke:var(--accent);stroke-linecap:round}
+.logo .l-wave{fill:none;stroke:var(--text);stroke-linecap:round}
+.theme-btn{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--muted);cursor:pointer;flex:none}
+.theme-btn:hover{color:var(--text);border-color:var(--muted)}
+.theme-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn .ico-moon{display:none}
+:root[data-theme="light"] .theme-btn .ico-sun{display:none}
+:root[data-theme="light"] .theme-btn .ico-moon{display:block}
+.store-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px auto 0;max-width:1180px;padding:10px 14px;border:1px solid var(--danger);border-radius:10px;background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--text)}
+.store-warn p{margin:0;flex:1 1 320px}
+.since-row{align-items:center}
+.since-row input{background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
 .station{display:flex;align-items:baseline;gap:10px;min-width:0;padding-left:16px;border-left:1px solid var(--line)}
 .topbar .call{font:600 22px/1 var(--font-cond);letter-spacing:.02em;color:var(--text);text-decoration:none}
 .topbar .call.call-empty{font:400 14px/1.2 var(--font);color:var(--muted);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:2px}
@@ -70,6 +101,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (max-width:820px){
   .topbar nav{order:3;width:100%;overflow-x:auto}
   .topbar .stats{margin-left:auto}
+  .theme-btn{order:2}
 }
 
 /* Boutons */
@@ -103,7 +135,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 30px}
 .card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:10px}
 .card-head h3{margin:0}
 .a-content{grid-row:span 2}
-@media (max-width:820px){.cards{grid-template-columns:1fr}.a-content{grid-row:auto}}
+@media (max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}.a-content{grid-row:auto}}
 
 /* Formulaires */
 .row{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:8px;margin-top:8px}
@@ -166,6 +198,7 @@ textarea{width:100%;resize:vertical;border:1px solid var(--line);background:var(
 .kpi em{font-style:normal;color:var(--muted);font-size:12px}
 .state{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:500}
 .state.pass{background:var(--ok);color:#FFFFFF}
+.state.mid{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
 .state.fail{background:color-mix(in srgb,var(--danger) 20%,transparent);color:var(--danger)}
 
 /* Résultat */
@@ -188,7 +221,7 @@ textarea{width:100%;resize:vertical;border:1px solid var(--line);background:var(
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
 
 /* Tableaux */
-.tbl-wrap{overflow-x:auto}
+.tbl-wrap{overflow-x:auto;position:relative}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .tbl th{text-align:left;font-weight:500;color:var(--muted);padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl th.num,.tbl td.num{text-align:right}
@@ -207,6 +240,7 @@ textarea{width:100%;resize:vertical;border:1px solid var(--line);background:var(
 .chart .ln{fill:none;stroke:var(--accent);stroke-width:2.5}
 .chart .pt{fill:var(--accent)}
 .chart .bar{fill:var(--accent)}
+.chart .bar-n{fill:var(--muted);font-size:11px}
 .chart .bar.minor{fill:color-mix(in srgb,var(--muted) 40%,transparent)}
 .chart .thr{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
 .chart .cum{fill:none;stroke:var(--text);stroke-width:1.8}
@@ -277,9 +311,18 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 
 /* Accueil : tuiles d’exercice, toutes de même taille */
 .home-head h1{font-size:30px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
-@media (max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:460px){.tiles{grid-template-columns:1fr;grid-auto-rows:auto}.tile{min-height:0}}
+/* Tuiles : demi-colonnes pour centrer une dernière ligne incomplète ; toutes les tuiles ont la même hauteur */
+.tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+.tiles>.tile{grid-column:span 2}
+.tiles>.tile:nth-child(4n+1):nth-last-child(3){grid-column:2/span 2}
+.tiles>.tile:nth-child(4n+1):nth-last-child(2){grid-column:3/span 2}
+.tiles>.tile:nth-child(4n+1):last-child{grid-column:4/span 2}
+@media (max-width:1000px){
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tiles>.tile,.tiles>.tile:nth-child(4n+1):nth-last-child(3),.tiles>.tile:nth-child(4n+1):nth-last-child(2){grid-column:span 2}
+  .tiles>.tile:nth-child(odd):last-child{grid-column:2/span 2}
+}
+@media (max-width:460px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles>.tile.tile:nth-child(n):nth-last-child(n){grid-column:1/-1}.tile{min-height:0}}
 .tile{display:grid;grid-template-rows:auto auto 1fr auto;justify-items:start;gap:6px;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:16px;cursor:pointer;color:var(--text);min-height:168px;transition:border-color .15s,background-color .15s}
 .tile:hover{border-color:var(--accent)}
 .tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -314,6 +357,21 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 .kmsg.ok{color:var(--ok)}
 .kmsg.err{color:var(--danger)}
 .row .seg{justify-self:start}
+.about h4{margin:14px 0 4px;font:600 15px var(--font-cond)}
+.about p{max-width:95ch}
+.card-head #rangeSeg{margin-left:auto}
+.chart .smooth{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .smooth-area{fill:var(--accent);opacity:.12}
+.chart .hit{fill:transparent}
+.chart .hit:hover{fill:var(--text);opacity:.08}
+.tbl td.tops{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
+.ai-box{margin-top:14px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#aiText{margin-top:8px;font:500 12px/1.45 var(--font-mono)}
+#nav button.wip:not([aria-pressed="true"]){opacity:.45}
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--backdrop)}
+.modal-box{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px;max-width:460px}
+.modal-box h2{margin:0 0 8px;font:600 20px/1.2 var(--font-cond)}
+.modal-box p{margin:0;color:var(--muted);line-height:1.5}
 .krain{margin-bottom:12px}
 .krain-hud{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:13px;margin-bottom:6px}
 .krain-hud b{color:var(--text);font:600 17px var(--font-cond);margin-left:4px;font-variant-numeric:tabular-nums}
@@ -329,6 +387,18 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 .kkey.wait{border-color:var(--accent);color:var(--accent)}
 .kstats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
 @media (prefers-reduced-motion:reduce){.kpad-zone{transition:none}}
+
+/* Confusions */
+.cpair{font:600 15px/1.3 var(--font-mono);min-width:54px;justify-content:center}
+.cpair[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface-2))}
+.cpair[aria-pressed="false"]{opacity:.5}
+.cpair:disabled{opacity:.3;cursor:default;text-decoration:line-through}
+.cf-pair{display:flex;align-items:center;gap:30px}
+.cf-opp{font:600 clamp(110px,26vmin,260px)/1 var(--font-cond);color:var(--danger)}
+.cf-end{gap:16px;justify-content:flex-start;overflow-y:auto;padding-top:10px}
+.cf-end .tbl-wrap{width:min(640px,100%);text-align:left}
+.cf-kpis{width:min(640px,100%);grid-template-columns:repeat(3,minmax(0,1fr))}
+.cf-kpis .kpi{background:var(--surface)}
 
 /* Relevé SWL */
 .swl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
@@ -350,7 +420,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 
 /* Choix de l’exercice */
 .ex-box{display:grid;grid-template-columns:5fr 2fr;gap:14px}
-@media (max-width:820px){.ex-box{grid-template-columns:1fr}}
+@media (max-width:820px){.ex-box{grid-template-columns:minmax(0,1fr)}}
 .ex-group-title{margin:0 0 6px !important;color:var(--muted);font-size:13px}
 .ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
 .ex{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--text);min-height:74px}
@@ -381,15 +451,16 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 .copy-check .bad-msg{color:var(--danger)}
 
 /* Suites après le résultat */
-.next{display:grid;gap:8px;margin-top:16px}
-.next-row{display:grid;grid-template-columns:minmax(220px,auto) 1fr;gap:6px 14px;align-items:center}
-.next-row .btn{justify-content:center}
+/* Une seule grille pour toutes les lignes : les boutons prennent tous la largeur du plus long */
+.next{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:center;margin-top:16px}
+.next-row{display:contents}
+.next-row .btn{justify-content:center;width:100%}
 .next-row p{margin:0;color:var(--muted);font-size:13px}
-@media (max-width:560px){.next-row{grid-template-columns:1fr}}
+@media (max-width:560px){.next{grid-template-columns:minmax(0,1fr);gap:6px}.next-row p{margin-bottom:6px}}
 .res-ana{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .res-ana-sum{color:var(--text) !important;font-size:14px !important}
 
-/* Morse machine */
+/* Tac au tac */
 .mm-char{color:var(--muted)}
 .mm-char.ok{color:var(--ok)}
 .mm-char.shown{color:var(--accent)}
@@ -426,15 +497,14 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#accueil" aria-label="Tympan, retour à l’accueil"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="15" fill="#132A38"/><path d="M13.5 39v-7.5a18.5 18.5 0 0 1 37 0V39" fill="none" stroke="#F2B84B" stroke-width="5" stroke-linecap="round"/><rect x="8" y="35" width="12.5" height="18" rx="5" fill="#F2B84B"/><rect x="43.5" y="35" width="12.5" height="18" rx="5" fill="#F2B84B"/><path d="M27.2 46.5a6.8 6.8 0 0 1 9.6 0M23.6 42.6a12 12 0 0 1 16.8 0" fill="none" stroke="#DCE8EE" stroke-width="3" stroke-linecap="round"/></svg><span>Tympan</span></a>
+  <a class="brand" href="#accueil" aria-label="Tympan, retour à l’accueil"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect class="l-bg" width="64" height="64" rx="15"/><path class="l-st" d="M13.5 39v-7.5a18.5 18.5 0 0 1 37 0V39" stroke-width="5"/><rect class="l-fill" x="8" y="35" width="12.5" height="18" rx="5"/><rect class="l-fill" x="43.5" y="35" width="12.5" height="18" rx="5"/><path class="l-wave" d="M27.2 46.5a6.8 6.8 0 0 1 9.6 0M23.6 42.6a12 12 0 0 1 16.8 0" stroke-width="3"/></svg><span>Tympan</span></a>
   <div class="station">
     <a class="call" id="tbCall" href="#parametres"></a>
     <span class="grid" id="tbLoc"></span>
   </div>
   <nav class="seg" id="nav" aria-label="Sections">
     <button type="button" data-view="accueil">Accueil</button>
-    <button type="button" data-view="entrainement">Exercice</button>
-    <button type="button" data-view="keyer">Manipulateur</button>
+    <button type="button" data-view="keyer" class="wip" title="En cours de développement">Manipulateur</button>
     <button type="button" data-view="analyse">Analyse</button>
     <button type="button" data-view="suivi">Suivi</button>
     <button type="button" data-view="parametres">Paramètres</button>
@@ -443,9 +513,14 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
     <span><b id="stToday">0</b>aujourd’hui</span>
     <span><b id="stStreak">0</b>j de série</span>
   </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Passer au thème clair" title="Passer au thème clair"><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg></button>
 </header>
 
 <main>
+<div class="store-warn" id="storeWarn" role="alert" hidden>
+  <p id="storeWarnText"></p>
+  <button class="btn primary" type="button" id="storeWarnExp">Exporter toutes les données</button>
+</div>
 <!-- ============ ACCUEIL ============ -->
 <section class="view" id="view-accueil" aria-labelledby="h-home">
   <div class="page-head home-head"><h1 id="h-home">Que voulez-vous travailler&#8239;?<small id="homeSub"></small></h1></div>
@@ -455,34 +530,14 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
       <div class="tiles" id="exBox" role="group" aria-labelledby="h-ex">
           <button type="button" class="tile" data-mode="koch"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></span><b>Leçon Koch</b><span class="tile-desc">Groupes de caractères tirés au hasard dans votre leçon.</span><span class="tile-tag">Recopier</span></button>
           <button type="button" class="tile" data-mode="twice"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><b>Chaque caractère deux fois</b><span class="tile-desc">Tous les caractères de la leçon, deux fois chacun, mélangés.</span><span class="tile-tag">Recopier</span></button>
-          <button type="button" class="tile" data-mode="custom"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><b>Caractères choisis</b><span class="tile-desc">Groupes formés uniquement des caractères que vous cochez.</span><span class="tile-tag">Recopier</span></button>
           <button type="button" class="tile" data-mode="call"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v11"/><path d="M12 10l-4 11"/><path d="M12 10l4 11"/><path d="M8.5 4.5a5.5 5.5 0 0 0 0 7.5"/><path d="M15.5 4.5a5.5 5.5 0 0 1 0 7.5"/><path d="M5.5 2a10 10 0 0 0 0 12.5"/><path d="M18.5 2a10 10 0 0 1 0 12.5"/></svg></span><b>Indicatifs</b><span class="tile-desc">Indicatifs radioamateurs réalistes à recopier.</span><span class="tile-tag" id="tagCall">Recopier</span></button>
           <button type="button" class="tile" data-mode="text"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg></span><b>Texte en clair</b><span class="tile-desc">Mots, proverbes et poèmes français.</span><span class="tile-tag" id="tagText">Recopier</span></button>
           <button type="button" class="tile" data-mode="swl"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></span><b>Écoute SWL</b><span class="tile-desc">Un QSO entre deux stations&#8239;: relevez indicatifs et rapports.</span><span class="tile-tag" id="tagSwl">Relever le QSO</span></button>
           <button type="button" class="tile" data-mode="review"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span><b>Révision</b><span class="tile-desc">Chaque caractère affiché en grand et joué plusieurs fois.</span><span class="tile-tag">Apprendre</span></button>
-          <button type="button" class="tile" data-mode="machine"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><b>Morse machine</b><span class="tile-desc">Un caractère est joué, vous tapez la touche.</span><span class="tile-tag">Apprendre</span></button>
+          <button type="button" class="tile" data-mode="machine"><span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><b>Tac au tac</b><span class="tile-desc">Un caractère est joué, vous tapez aussitôt la touche correspondante.</span><span class="tile-tag">Apprendre</span></button>
       </div>
-    </section>
-    <section class="card" aria-labelledby="h-set">
-      <h3 id="h-set">Son</h3>
-      <div class="row"><label for="freq">Tonalité</label><div class="field"><input id="freq" type="number" min="300" max="1200" step="10"><span class="unit">Hz</span></div></div>
-      <div class="row"><label for="cwpm">Vitesse caractère</label><div class="field"><input id="cwpm" type="number" min="5" max="60" step="1"><span class="unit">mpm</span></div></div>
-      <div class="row"><label for="ewpm">Vitesse réelle</label><div class="field"><input id="ewpm" type="number" min="2" max="60" step="1"><span class="unit">mpm</span></div></div>
     </section>
 
-    <section class="card" id="condCard" aria-labelledby="h-cond">
-      <h3 id="h-cond">Conditions de réception</h3>
-      <label class="check"><input type="checkbox" id="noise"> Bruit de fond</label>
-      <div class="sub" id="noiseSub">
-        <div class="row"><label for="noiseLvl">Niveau du bruit</label><div class="range"><input type="range" id="noiseLvl" min="0" max="100" step="1"><output id="noiseLvlOut" for="noiseLvl"></output></div></div>
-      </div>
-      <label class="check"><input type="checkbox" id="qsb"> QSB</label>
-      <div class="sub" id="qsbSub">
-        <div class="row"><label for="qsbDepth">Évanouissement</label><div class="range"><input type="range" id="qsbDepth" min="0" max="90" step="5"><output id="qsbDepthOut" for="qsbDepth"></output></div></div>
-        <div class="row"><label for="qsbDrift">Variation de fréquence</label><div class="range"><input type="range" id="qsbDrift" min="0" max="30" step="1"><output id="qsbDriftOut" for="qsbDrift"></output></div></div>
-      </div>
-      <p class="hint">Le bruit est filtré autour de la tonalité, comme derrière un filtre CW de 500 Hz. Le QSB fait varier lentement la force du signal et décale légèrement sa fréquence.</p>
-    </section>
   </div>
 </section>
 
@@ -504,7 +559,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
         <button class="btn" type="button" id="nextLesson" aria-label="Leçon suivante">+</button>
       </div>
       <div class="kchips" id="kochChars"></div>
-      <p class="hint">Cliquez sur un caractère pour l’entendre. Le nouveau caractère de la leçon est en ambre.</p>
+      <p class="hint">Cliquez sur un caractère pour l’entendre. Le nouveau caractère de la leçon est mis en couleur.</p>
     </section>
 
     <section class="card wide" id="optCard" aria-labelledby="h-opt">
@@ -524,22 +579,10 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
           <p class="hint" id="twiceHint" style="margin-top:0"></p>
         </div>
 
-        <div class="mode-panel" data-panel="custom" hidden>
-          <div class="presets">
-            <button class="btn small" type="button" data-preset="all">Tous</button>
-            <button class="btn small" type="button" data-preset="none">Aucun</button>
-            <button class="btn small" type="button" data-preset="recent">Trois derniers</button>
-            <button class="btn small" type="button" data-preset="letters">Lettres</button>
-            <button class="btn small" type="button" data-preset="digits">Chiffres</button>
-            <button class="btn small" type="button" data-preset="signs">Signes</button>
-          </div>
-          <div id="customChars"></div>
-          <p class="hint" id="customCount"></p>
-        </div>
-
         <div class="mode-panel" data-panel="call" hidden>
           <p class="hint" id="callNote" style="margin-top:0"></p>
-          <label class="check" id="callPortableRow"><input type="checkbox" id="callPortable"> Inclure des suffixes /P et /M</label>
+          <label class="check" id="callPortableRow"><input type="checkbox" id="callPortable"> Inclure des suffixes /P, /M et /MM</label>
+          <label class="check" id="callCeptRow"><input type="checkbox" id="callCept"> Inclure des stations en séjour dans un autre pays de la CEPT (préfixe du pays visité, puis /P ou /M, par exemple ON/F4ABC/P)</label>
         </div>
 
         <div class="mode-panel" data-panel="text" hidden>
@@ -574,8 +617,22 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
         </div>
 
         <div class="mode-panel" data-panel="machine" hidden>
-          <p class="hint" style="margin-top:0">Un caractère de la leçon est joué une fois. Tapez la touche correspondante&#8239;: un son confirme la bonne réponse, un bip signale l’erreur et vous réessayez. Espace pour réécouter, flèche droite pour afficher le caractère.</p>
-          <div class="actions"><button class="btn primary big" type="button" id="mmBtn">Lancer la Morse machine</button></div>
+          <span class="draw-label" id="mmSrcLabel">Caractères joués</span>
+          <div class="seg" id="mmSrcSeg" role="group" aria-labelledby="mmSrcLabel">
+            <button type="button" data-mmsrc="lesson">Toute la leçon</button>
+            <button type="button" data-mmsrc="pick">Une sélection</button>
+          </div>
+          <div id="mmPickBox" hidden>
+            <div class="presets" style="margin-top:10px">
+              <button class="btn small" type="button" data-mmpreset="all">Tous</button>
+              <button class="btn small" type="button" data-mmpreset="none">Aucun</button>
+              <button class="btn small" type="button" data-mmpreset="recent">Trois derniers</button>
+            </div>
+            <div id="mmChars"></div>
+          </div>
+          <p class="hint" id="mmNote"></p>
+          <p class="hint">Un caractère est joué une fois. Tapez la touche correspondante&#8239;: une bonne réponse passe au suivant, un bip signale l’erreur et vous réessayez. Espace pour réécouter, flèche droite ou * pour afficher le caractère.</p>
+          <div class="actions"><button class="btn primary big" type="button" id="mmBtn">Commencer</button></div>
         </div>
 
         <div class="ex-common" id="exCommon">
@@ -602,7 +659,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
         <textarea id="copy" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="characters" aria-describedby="copyHint copyCheck"></textarea>
       </div>
       <p class="copy-check" id="copyCheck" aria-live="polite"></p>
-      <p class="hint" id="copyHint">Un groupe par ligne, ou séparés par des espaces. Si vous manquez un groupe, passez simplement au suivant&#8239;: la correction réaligne les groupes. Une ligne dont un groupe n’a pas le bon nombre de caractères passe en rouge. Ctrl + Entrée pour valider.</p>
+      <p class="hint" id="copyHint">Un groupe par ligne, ou séparés par des espaces. Si vous manquez un groupe, passez simplement au suivant&#8239;: la correction réaligne les groupes. Tapez * pour un caractère que vous n’avez pas reconnu&#8239;: il compte comme une erreur mais garde le groupe aligné. Une ligne dont un groupe n’a pas le bon nombre de caractères passe en rouge. Ctrl + Entrée pour valider.</p>
       </div>
       <div class="swl" id="swlForm" hidden>
         <p class="hint" style="margin-top:14px">Relevez le QSO pendant l’écoute. Seuls l’indicatif et le rapport de chaque station sont obligatoires&#8239;; les autres champs sont corrigés seulement si vous les remplissez.</p>
@@ -638,6 +695,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
         <div class="kpi"><span>Erreur</span><b id="resErr">0&nbsp;%</b><em id="resErrSub"></em></div>
         <div class="kpi"><span id="resGrpLabel">Groupes justes</span><b id="resGrp">0</b><em id="resGrpSub"></em></div>
       </div>
+      <p class="method" id="resMethod">Erreurs comptées par la distance de Levenshtein entre tout le texte émis et toute votre copie&#8239;: le nombre minimal de caractères à remplacer, ajouter ou supprimer pour passer de l’un à l’autre. Taux d’erreur = erreurs ÷ caractères émis.</p>
       <p class="verdict" id="verdict"></p>
       <div class="prio" id="resPrio"></div>
       <div class="sources" id="resSources"></div>
@@ -651,7 +709,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
         <div class="next-row"><button class="btn" type="button" id="againBtn">Refaire cette leçon</button><p id="againDesc">Rejoue exactement la même écoute, avec les mêmes groupes.</p></div>
         <div class="next-row"><button class="btn" type="button" id="newBtn">Nouvelle écoute</button><p id="newDesc">Lance une nouvelle écoute normale avec vos réglages.</p></div>
         <div class="next-row" id="rowWeighted"><button class="btn" type="button" id="weightedBtn">Nouvelle écoute pondérée</button><p id="weightedDesc"></p></div>
-        <div class="next-row" id="rowMissed"><button class="btn" type="button" id="missedBtn">Révision des caractères manqués</button><p id="missedDesc"></p></div>
+        <div class="next-row" id="rowMissed"><button class="btn" type="button" id="missedBtn">Tac au tac sur les caractères manqués</button><p id="missedDesc"></p></div>
+        <div class="next-row"><button class="btn" type="button" id="resCopy">Copier les résultats</button><p id="resCopyMsg" role="status">Copie le détail de cet exercice au format texte JSON, pour le garder ou le donner à une IA.</p></div>
       </div>
 
       <div class="res-ana">
@@ -761,6 +820,20 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 <section class="view" id="view-analyse" hidden aria-labelledby="h-ana">
   <div class="page-head"><h1 id="h-ana">Analyse des caractères manqués<small>Diagramme de Pareto&#8239;: les caractères qui concentrent 80&nbsp;% de vos erreurs sont à réécouter en priorité.</small></h1></div>
   <div class="cards">
+    <section class="card wide" aria-labelledby="h-ai">
+      <h3 id="h-ai">Faire analyser par une IA</h3>
+      <div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn primary" type="button" id="aiPrompt">Copier la consigne</button>
+          <button class="btn" type="button" id="aiAll">Copier tous les résultats</button>
+          <button class="btn" type="button" id="aiDay">Copier les résultats du jour</button>
+        </div>
+        <p class="hint" id="aiMsg" role="status"></p>
+        <p class="hint">Collez d’abord la consigne dans l’assistant de votre choix, puis les résultats. <b>Tous les résultats</b>&#8239;: l’ensemble de vos données d’entraînement résumées (séances, précision, vitesses, réglages, erreurs et confusions par caractère). <b>Résultats du jour</b>&#8239;: les séances d’aujourd’hui en détail, groupe par groupe. Le tout est au format texte JSON. Votre indicatif et votre locator ne sont pas inclus.</p>
+        <textarea id="aiText" rows="8" readonly hidden aria-label="Texte à copier pour une IA"></textarea>
+      </div>
+    </section>
+
     <section class="card wide" aria-labelledby="h-src">
       <div class="card-head">
         <h3 id="h-src">Source des données</h3>
@@ -849,6 +922,14 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
     <section class="card wide" aria-labelledby="h-curves">
       <div class="card-head">
         <h3 id="h-curves">Progression</h3>
+        <div class="seg" id="viewSeg" role="group" aria-label="Affichage">
+          <button type="button" data-tview="day">Moyenne par jour</button>
+          <button type="button" data-tview="try">Essai par essai</button>
+        </div>
+        <div class="seg" id="scopeSeg" role="group" aria-label="Exercices pris en compte">
+          <button type="button" data-scope="all">Tout</button>
+          <button type="button" data-scope="koch">Koch uniquement</button>
+        </div>
         <div class="seg" id="rangeSeg" role="group" aria-label="Période">
           <button type="button" data-range="30">30 jours</button>
           <button type="button" data-range="90">90 jours</button>
@@ -856,20 +937,19 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
         </div>
       </div>
       <div class="curves">
-        <div><p style="margin:0 0 6px;color:var(--text)">Précision moyenne du jour</p><div id="chAcc"></div>
+        <div><p style="margin:0 0 6px;color:var(--text)" id="accTitle">Précision moyenne du jour</p><div id="chAcc"></div>
           <p class="hint" id="accNote"></p></div>
-        <div><p style="margin:0 0 6px;color:var(--text)">Leçon Koch la plus haute du jour</p><div id="chLesson"></div></div>
+        <div id="lessonBox"><p style="margin:0 0 6px;color:var(--text)">Leçon Koch la plus haute du jour</p><div id="chLesson"></div></div>
       </div>
     </section>
 
     <section class="card wide" aria-labelledby="h-imp">
-      <h3 id="h-imp">Importer un historique</h3>
+      <h3 id="h-imp">Importer ou exporter l’historique</h3>
       <p>Importez l’export JSON de vos leçons LCWO (champs lesson, speed, eff, accuracy, time) ou un historique exporté depuis cette application. Les séances déjà présentes sont ignorées.</p>
       <div class="actions">
         <button class="btn" type="button" id="impBtn">Choisir un fichier JSON</button>
         <input type="file" id="impFile" accept=".json,application/json" hidden>
         <button class="btn" type="button" id="expHist">Exporter mon historique</button>
-        <button class="btn" type="button" id="resumeBtn" hidden></button>
       </div>
       <p class="hint" id="impMsg" role="status"></p>
     </section>
@@ -878,7 +958,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
       <h3 id="h-last">Dernières séances</h3>
       <div class="tbl-wrap" style="max-height:420px;overflow-y:auto">
         <table class="tbl">
-          <thead><tr><th>Date</th><th>Heure</th><th>Contenu</th><th class="num">Vitesse</th><th class="num">Précision</th><th>Source</th><th><span class="sr-only">Action</span></th></tr></thead>
+          <thead><tr><th>Date</th><th>Heure</th><th>Contenu</th><th class="num">Vitesse</th><th class="num">Précision</th><th>Erreurs principales</th><th>Source</th><th><span class="sr-only">Action</span></th></tr></thead>
           <tbody id="lastTbody"></tbody>
         </table>
       </div>
@@ -906,7 +986,28 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
       <label class="check"><input type="checkbox" id="pKeep"> Garder la sortie audio éveillée</label>
       <p class="hint">Certains casques, surtout Bluetooth, se mettent en veille dans les silences et coupent le début du son. Un signal inaudible maintient la sortie active tant que la page est ouverte.</p>
       <div class="actions"><button class="btn" type="button" id="testTone">Tester le son</button></div>
-      <p class="hint">La méthode Koch conseille de ne passer à la leçon suivante qu’à partir de 90&nbsp;% de caractères justes.</p>
+      <p class="hint">La méthode Koch conseille de ne passer à la leçon suivante qu’à partir de 90&nbsp;% de caractères justes. Tympan propose le passage quand la moyenne de vos trois dernières écoutes Leçon Koch de la leçon atteint ce seuil.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-set">
+      <h3 id="h-set">Son</h3>
+      <div class="row"><label for="freq">Tonalité</label><div class="field"><input id="freq" type="number" min="300" max="1200" step="10"><span class="unit">Hz</span></div></div>
+      <div class="row"><label for="cwpm">Vitesse caractère</label><div class="field"><input id="cwpm" type="number" min="5" max="60" step="1"><span class="unit">mpm</span></div></div>
+      <div class="row"><label for="ewpm">Vitesse réelle</label><div class="field"><input id="ewpm" type="number" min="2" max="60" step="1"><span class="unit">mpm</span></div></div>
+    </section>
+
+    <section class="card" id="condCard" aria-labelledby="h-cond">
+      <h3 id="h-cond">Conditions de réception</h3>
+      <label class="check"><input type="checkbox" id="noise"> Bruit de fond</label>
+      <div class="sub" id="noiseSub">
+        <div class="row"><label for="noiseLvl">Niveau du bruit</label><div class="range"><input type="range" id="noiseLvl" min="0" max="100" step="1"><output id="noiseLvlOut" for="noiseLvl"></output></div></div>
+      </div>
+      <label class="check"><input type="checkbox" id="qsb"> QSB</label>
+      <div class="sub" id="qsbSub">
+        <div class="row"><label for="qsbDepth">Évanouissement</label><div class="range"><input type="range" id="qsbDepth" min="0" max="90" step="5"><output id="qsbDepthOut" for="qsbDepth"></output></div></div>
+        <div class="row"><label for="qsbDrift">Variation de fréquence</label><div class="range"><input type="range" id="qsbDrift" min="0" max="30" step="1"><output id="qsbDriftOut" for="qsbDrift"></output></div></div>
+      </div>
+      <p class="hint">Le bruit est filtré autour de la tonalité, comme derrière un filtre CW de 500 Hz. Le QSB fait varier lentement la force du signal et décale légèrement sa fréquence.</p>
     </section>
 
     <section class="card" aria-labelledby="h-bak">
@@ -914,13 +1015,23 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
       <p>Exportez régulièrement vos données&#8239;: elles ne sont stockées que dans ce navigateur.</p>
       <div class="actions">
         <button class="btn" type="button" id="expAll">Exporter toutes les données</button>
+        <button class="btn" type="button" id="mrgAllBtn">Fusionner une sauvegarde</button>
         <button class="btn" type="button" id="impAllBtn">Restaurer une sauvegarde</button>
         <input type="file" id="impAllFile" accept=".json,application/json" hidden>
+        <input type="file" id="mrgAllFile" accept=".json,application/json" hidden>
       </div>
+      <div class="actions since-row">
+        <label for="expSince">Exporter les séances depuis le</label>
+        <input type="date" id="expSince">
+        <button class="btn" type="button" id="expPart">Exporter</button>
+      </div>
+      <p class="hint" id="syncInfo"></p>
+      <p class="hint"><b>Fusionner</b> ajoute les séances d’une sauvegarde faite sur un autre appareil à celles de ce navigateur, sans doublon (une sauvegarde partielle, limitée aux séances depuis une date, convient), et reprend la leçon la plus avancée des deux&#8239;; vos réglages et votre indicatif ici ne changent pas. <b>Restaurer</b> remplace tout ce qui est enregistré ici (réglages, indicatif et historique) par le contenu de la sauvegarde.</p>
       <div class="actions">
         <button class="btn danger" type="button" id="clearHist">Effacer l’historique</button>
         <button class="btn danger" type="button" id="resetAll">Réinitialiser l’application</button>
       </div>
+      <p class="hint" id="storeSize"></p>
       <p class="hint" id="bakMsg" role="status"></p>
     </section>
 
@@ -930,10 +1041,17 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
       <p>Les fichiers importés sont lus dans le navigateur, vérifiés champ par champ et affichés comme texte brut, jamais interprétés comme du code.</p>
     </section>
 
-    <section class="card wide" aria-labelledby="h-ver">
-      <div class="card-head"><h3 id="h-ver">Version</h3><span class="state pass" id="verBadge"></span></div>
-      <p id="verInfo"></p>
-      <ul class="changelog" id="changelog"></ul>
+    <section class="card wide about" aria-labelledby="h-about">
+      <div class="card-head"><h3 id="h-about">À propos et mentions légales</h3><span class="state pass" id="verBadge"></span></div>
+      <p>Tympan est développé par un radioamateur, à titre personnel, bénévole et non commercial.</p>
+      <h4>Crédits</h4>
+      <p>Tympan s’inspire très largement de <b>LCWO</b> (Learn CW Online, <a href="https://lcwo.net" target="_blank" rel="noopener noreferrer">lcwo.net</a>), le cours de Morse en ligne développé par Fabian Kurz, DJ5CW. Le déroulement par leçons, l’ordre des caractères de la méthode Koch et le principe de la plupart des exercices en sont repris&#8239;: tout le mérite de ces idées revient à LCWO et à son auteur. Le code de Tympan a été écrit séparément et ne reprend pas celui de LCWO. Tympan sait importer l’historique exporté depuis LCWO.</p>
+      <p>La méthode Koch est due au psychologue Ludwig Koch (étude publiée en 1936). L’espacement Farnsworth porte le nom de son inventeur.</p>
+      <p>Tympan est un projet indépendant&#8239;: il n’est ni affilié à LCWO ou à son auteur, ni approuvé, soutenu ou contrôlé par eux. Les noms LCWO et Learn CW Online appartiennent à leurs titulaires et ne sont cités que pour indiquer l’origine de l’inspiration et la compatibilité d’import.</p>
+      <h4>Absence de garantie et limitation de responsabilité</h4>
+      <p>Tympan est un logiciel libre, distribué sous licence GNU GPL version 3 ou ultérieure. Il est fourni «&#8239;tel quel&#8239;», sans aucune garantie, expresse ou implicite, notamment d’exactitude, de fonctionnement sans erreur ou d’adéquation à un usage particulier. Dans toute la mesure permise par la loi applicable, son auteur ne saurait être tenu responsable d’aucun dommage, direct ou indirect, résultant de son utilisation ou de l’impossibilité de l’utiliser, y compris la perte de données d’entraînement. Les résultats, statistiques et analyses, y compris celles qu’une intelligence artificielle produirait à partir de l’export, sont donnés à titre indicatif&#8239;: ils ne remplacent ni un examen ni l’avis d’un formateur.</p>
+      <h4>Données et contenus</h4>
+      <p>Vos réglages et votre historique restent dans ce navigateur&#8239;: rien n’est transmis à l’auteur. Les polices IBM Plex sont chargées depuis Google Fonts, ce qui transmet votre adresse IP à Google&#8239;; elles sont distribuées sous SIL Open Font License. Le bouton «&#8239;Copier pour une IA&#8239;» ne fait que copier vos données dans le presse-papiers&#8239;: si vous les collez dans un service tiers, ce service les traite selon ses propres conditions. Les proverbes et poèmes intégrés sont dans le domaine public. Les indicatifs, prénoms et QSO sont générés au hasard&#8239;: toute ressemblance avec des stations ou des personnes réelles est fortuite.</p>
     </section>
   </div>
 </section>
@@ -966,7 +1084,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 
 <div class="rev" id="mm" role="dialog" aria-modal="true" aria-labelledby="mmTitle" hidden>
   <div class="rev-top">
-    <h2 id="mmTitle">Morse machine<small id="mmSub"></small></h2>
+    <h2 id="mmTitle">Tac au tac<small id="mmSub"></small></h2>
     <button class="btn" type="button" id="mmClose">Fermer</button>
   </div>
   <div class="mm-body">
@@ -988,8 +1106,17 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
       <button class="btn" type="button" id="mmReplay">Réécouter</button>
       <button class="btn" type="button" id="mmReveal">Afficher le caractère</button>
       <button class="btn" type="button" id="mmReset">Remettre à zéro</button>
+      <button class="btn" type="button" id="mmCopy">Copier les résultats</button>
     </div>
-    <p class="rev-keys" id="mmKeys">Tapez le caractère entendu. Espace&#8239;: réécouter. Flèche droite&#8239;: afficher le caractère. Échap&#8239;: fermer.</p>
+    <p class="rev-keys" id="mmKeys">Tapez le caractère entendu. Espace&#8239;: réécouter. Flèche droite ou *&#8239;: afficher le caractère. Échap&#8239;: fermer.</p>
+  </div>
+</div>
+
+<div class="modal" id="wip" role="dialog" aria-modal="true" aria-labelledby="wipTitle" aria-describedby="wipText" hidden>
+  <div class="modal-box">
+    <h2 id="wipTitle">Manipulateur en travaux</h2>
+    <p id="wipText">Cette partie est en cours de développement et ne fonctionne pas bien pour le moment&#8239;: la reconnaissance des caractères envoyés peut se tromper. Vous pouvez l’essayer, mais ne vous fiez pas encore à ses résultats.</p>
+    <div class="actions"><button class="btn primary" type="button" id="wipOk">Compris</button></div>
   </div>
 </div>
 
@@ -1002,77 +1129,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--muted);fon
 /* ================= Version ================= */
 var APP_NAME = "Tympan";
 var APP_OLD_NAMES = ["Entraînement Koch"];
-var APP_VERSION = "2.8.1";
-var SCHEMA = 2;
-var CHANGELOG = [
-  {v:"2.8.1", d:"2026-11-19", items:[
-    "Publication sous licence GNU GPL version 3.",
-    "Exemple de résultat LCWO de l’Analyse remplacé par un exemple inventé ; indicatif d’exemple fictif (F4XXX).",
-    "Exports : téléchargement direct par le navigateur, sans dépendance à un service extérieur."
-  ]},
-  {v:"2.8.0", d:"2026-11-18", items:[
-    "Tirage « Derniers caractères plus fréquents » adouci : le dernier caractère revient 2,5 fois plus souvent, l’avant-dernier 1,7 fois et celui d’avant 1,3 fois.",
-    "Nouvel onglet Manipulateur : pioche (barre Espace, touche au choix, souris, écran tactile) ou manipulateur iambique à deux palettes (modes A et B).",
-    "Moteur de reconnaissance des caractères envoyés, qui s’adapte à votre vitesse, avec exercices d’émission (caractères, groupes, mots, votre indicatif) et mesure de la régularité.",
-    "Deux jeux au manipulateur : Écho (une lettre s’affiche et se joue, à vous de la renvoyer) et Pluie de lettres (envoyez les lettres avant qu’elles touchent le bas).",
-    "Suivi : chaque séance peut être supprimée.",
-    "Les caractères à revoir se réécoutent cinq fois de suite, avec des silences plus courts."
-  ]},
-  {v:"2.7.0", d:"2026-11-16", items:[
-    "Nouvelle page d’accueil : choix de l’exercice en tuiles de même taille, son et conditions de réception.",
-    "Le choix d’un exercice ouvre la page d’exercice : 1. leçon, 2. options, 3. écoute et copie.",
-    "Nouvel exercice Écoute SWL : un QSO différent à chaque écoute entre deux stations, avec les abréviations HF usuelles ; on relève les indicatifs, les rapports et, si on le souhaite, prénom, QTH et puissance.",
-    "Copie en police à chasse fixe : tous les groupes de même longueur ont la même largeur."
-  ]},
-  {v:"2.6.0", d:"2026-11-15", items:[
-    "Morse machine : plus de son à la bonne réponse, seul le bip d’erreur reste.",
-    "Morse machine : liste des caractères de la leçon avec un point vert et le nombre de réussites du premier coup ; « Remettre à zéro » la vide aussi."
-  ]},
-  {v:"2.5.0", d:"2026-11-15", items:[
-    "L’application s’appelle désormais Tympan, avec son icône (onglet du navigateur, écran d’accueil et barre supérieure).",
-    "Les sauvegardes faites sous l’ancien nom « Entraînement Koch » restent restaurables."
-  ]},
-  {v:"2.4.0", d:"2026-11-15", items:[
-    "Page Entraînement réorganisée en étapes : 1. leçon Koch, 2. exercice et ses options, 3. son, 4. écoute et copie.",
-    "Un seul endroit pour choisir l’exercice : Leçon Koch, Chaque caractère deux fois, Caractères choisis, Indicatifs, Texte en clair, Révision, Morse machine.",
-    "Tous les exercices se limitent aux caractères de la leçon choisie : caractères cochés, indicatifs, mots et textes en clair, écoutes ciblées.",
-    "Suivi : la précision moyenne du jour s’affiche du minimum de la période à 100 %, avec les jalons de passage de leçon."
-  ]},
-  {v:"2.3.0", d:"2026-11-15", items:[
-    "« Lancer l’écoute » rejoue toujours la même écoute tant qu’elle n’est pas corrigée ; pendant la lecture, le bouton la recommence du début. Un bouton « Arrêter » distinct apparaît pendant la lecture.",
-    "Délai de 2 secondes avant chaque écoute, avec compte à rebours.",
-    "Sortie audio maintenue éveillée par un signal inaudible, pour que le premier caractère ne soit plus coupé dans les casques (option dans Paramètres).",
-    "Les boutons proposés après une écoute (et l’écoute ciblée de l’Analyse) préparent l’écoute et ramènent à la zone d’écoute, sans la lancer."
-  ]},
-  {v:"2.2.0", d:"2026-11-15", items:[
-    "Résultat : le taux d’erreur s’affiche à côté de la précision.",
-    "Copie : avant la validation, une ligne dont un groupe n’a pas le bon nombre de caractères passe en rouge ; la validation demande alors une confirmation.",
-    "Tirage des caractères en leçon Koch : aléatoire, trois derniers caractères trois fois plus fréquents, ou chaque caractère deux fois, mélangé.",
-    "Après une écoute : refaire la même écoute, nouvelle écoute, nouvelle écoute pondérée, révision des seuls caractères manqués.",
-    "L’analyse détaillée (Pareto et tableau) s’affiche directement sous le résultat.",
-    "Morse machine : un caractère de la leçon est joué, vous tapez la touche ; un son confirme la bonne réponse, un bip signale l’erreur."
-  ]},
-  {v:"2.1.1", d:"2026-11-14", items:[
-    "Mode révision : les répétitions sont jouées à la vitesse caractère avec un espacement standard, sans l’allongement de la vitesse réelle."
-  ]},
-  {v:"2.1.0", d:"2026-11-14", items:[
-    "Mode révision : chaque caractère de la leçon Koch s’affiche en grand et est joué plusieurs fois, puis l’application passe au suivant.",
-    "Aucune représentation écrite du code Morse n’apparaît plus nulle part ; un caractère manqué est marqué par ∅."
-  ]},
-  {v:"2.0.0", d:"2026-11-11", items:[
-    "Style graphique « Nuit » et navigation en quatre sections : Entraînement, Analyse, Suivi, Paramètres.",
-    "Nouveaux contenus : caractères choisis, indicatifs, texte en clair (proverbes et poèmes du domaine public).",
-    "Conditions de réception : bruit de fond filtré et QSB (évanouissement et variation de fréquence).",
-    "Bouton « Nouvelle écoute » ciblée sur les caractères prioritaires.",
-    "Analyse de Pareto des caractères manqués, sur vos écoutes ou sur un résultat LCWO collé.",
-    "Suivi jour par jour : calendrier, séries, courbes de progression, import de l’historique LCWO (JSON).",
-    "Page Paramètres : indicatif et locator affichés dans la barre, seuil, volume, sauvegarde et restauration.",
-    "Correction par réalignement des groupes : un groupe manqué n’a plus besoin d’une ligne vide."
-  ]},
-  {v:"1.0.0", d:"2026-11-11", items:[
-    "Première version : leçons Koch, réglages d’écoute, copie par groupes de 5 et correction."
-  ]}
-];
+var APP_VERSION = "2.20.2";
+var SCHEMA = 3;   // 3 : séances LCWO exportées en tableau compact (bloc « lcwo »)
 
 /* ================= Constantes Morse ================= */
 var KOCH = "KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X".split("");
@@ -1144,6 +1202,12 @@ var CALL_PATTERNS = [
   ["JA","123456789",[2,3],2],["VK","1234567",[2,3],1],["LU","1234567",[2,3],1],["PY","12345",[2,3],1],["ZL","1234",[2,3],1]
 ];
 
+/* Séjour temporaire dans un autre pays de la CEPT (recommandation T/R 61-01) : préfixe du pays visité,
+   barre, indicatif national, puis /P ou /M. Pays d’origine des préfixes ci-dessus et préfixes de visite. */
+var CEPT_HOME = {F:"F",DL:"DL",DK:"DL",G:"M",M:"M",EA:"EA",I:"I",IZ:"I",ON:"ON",HB9:"HB9",PA:"PA",OE:"OE",SP:"SP",OK:"OK",LA:"LA",
+  SM:"SM",OH:"OH",YO:"YO",UA:"RA",S5:"S5","9A":"9A",CT:"CT",EI:"EI",LZ:"LZ"};
+var CEPT_VISIT = ["F","DL","ON","EA","I","PA","HB9","OE","LX","M","EI","CT","OZ","SM","LA","OH","SP","OK","OM","S5","9A","LZ","YO","HA","SV","3A","9H","TF","LY","YL","ES5"];
+
 /* ================= Utilitaires ================= */
 function $(id){ return document.getElementById(id); }
 function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
@@ -1195,28 +1259,61 @@ function toast(msg){
 }
 
 /* ================= Stockage ================= */
-var K = {meta:"kt.meta", settings:"kt.settings", station:"kt.station", history:"kt.history", pasted:"kt.pasted"};
+var K = {meta:"kt.meta", settings:"kt.settings", station:"kt.station", history:"kt.history", pasted:"kt.pasted", lastSync:"kt.lastSync", theme:"kt.theme"};
 function sget(k, def){
   try{ var v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); }catch(e){ return def; }
 }
+/* Toute écriture passe par ici. En cas d’échec (stockage plein : QuotaExceededError, ou désactivé),
+   les données restent en mémoire, un avertissement s’affiche et l’export immédiat est proposé. */
+var STORE_FAIL = {};
 function sset(k, v){
-  try{ localStorage.setItem(k, JSON.stringify(v)); return true; }
-  catch(e){ toast("Enregistrement impossible : le stockage du navigateur est plein ou désactivé."); return false; }
+  try{
+    localStorage.setItem(k, JSON.stringify(v));
+    if(STORE_FAIL[k]){ delete STORE_FAIL[k]; storeWarn(); }
+    return true;
+  }catch(e){
+    STORE_FAIL[k] = isQuota(e) ? "quota" : "off";
+    storeWarn();
+    return false;
+  }
 }
+function isQuota(e){
+  return !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014);
+}
+function storeWarn(){
+  var box = document.getElementById("storeWarn"); if(!box) return;
+  var keys = Object.keys(STORE_FAIL);
+  box.hidden = !keys.length;
+  if(!keys.length) return;
+  var quota = keys.some(function(k){ return STORE_FAIL[k] === "quota"; });
+  document.getElementById("storeWarnText").textContent = (quota
+    ? "Le stockage de ce navigateur est plein : "
+    : "Le stockage de ce navigateur est indisponible : ") +
+    (STORE_FAIL[K.history] ? "vos dernières séances ne sont conservées que tant que cette page reste ouverte. " : "certaines modifications ne sont conservées que tant que cette page reste ouverte. ") +
+    "Exportez vos données maintenant pour ne rien perdre" + (quota ? ", puis libérez de la place (Paramètres, Sauvegarde des données)." : ".");
+}
+function storeSize(k){ try{ var v = localStorage.getItem(k); return v ? v.length : 0; }catch(e){ return 0; } }
 function sdel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
 /* ================= Réglages ================= */
-var DEF = {mode:"koch",lesson:1,custom:"ETANIMS",textSrc:"both",textPunct:false,callPortable:true,
+var DEF = {mode:"koch",lesson:1,custom:"ETANIMS",textSrc:"both",textPunct:false,callPortable:true,callCept:true,
   freq:600,cwpm:30,ewpm:12,minutes:2,glen:5,noise:false,noiseLvl:30,qsb:false,qsbDepth:50,qsbDrift:6,
-  volume:70,threshold:90,trackRange:"90",draw:"random",keepAlive:true,revReps:5,revOrder:"koch",revLoop:false,revPause:1.5,
-  keyerType:"straight",iambicMode:"B",keyerWpm:18,keyerAuto:true,keyerSwap:false,keyerTarget:"free",kEchoBest:0,kRainBest:0,
+  volume:70,threshold:90,trackRange:"90",trackView:"day",trackScope:"all",draw:"random",keepAlive:true,revReps:5,revOrder:"koch",revLoop:false,revPause:1.5,
+  keyerType:"straight",iambicMode:"B",keyerWpm:18,keyerAuto:true,keyerSwap:false,keyerTarget:"free",kEchoBest:0,kRainBest:0,confSub:"listen",mmSrc:"lesson",mmChars:"",confPairs:"SH,H5,UV,V4,DB,Z7,/C,21",confPairsV:2,confCount:30,
   keyStraight:"ControlLeft",keyLeft:"ControlLeft",keyRight:"ControlRight",
   keyStraightLbl:"Ctrl gauche",keyLeftLbl:"Ctrl gauche",keyRightLbl:"Ctrl droite"};
 var NUM = {lesson:[1,MAX_LESSON],freq:[300,1200],cwpm:[5,60],ewpm:[2,60],minutes:[0.5,10],glen:[1,10],
-  noiseLvl:[0,100],qsbDepth:[0,90],qsbDrift:[0,30],volume:[0,100],threshold:[50,100],revReps:[1,10],revPause:[0.5,5],keyerWpm:[5,50],kEchoBest:[0,100000],kRainBest:[0,10000000]};
-var ENUM = {mode:["koch","twice","custom","call","text","swl","review","machine"],textSrc:["proverbes","poemes","both"],trackRange:["30","90","all"],draw:["random","recent"],revOrder:["koch","shuffle","newfirst"],keyerType:["straight","iambic"],iambicMode:["A","B"],keyerTarget:["free","chars","groups","words","call","echo","rain"]};
-var RECORD_MODES = ["koch","custom","call","text","machine","swl","keyer"];
-var BOOL = ["textPunct","callPortable","noise","qsb","revLoop","keepAlive","keyerAuto","keyerSwap"];
+  noiseLvl:[0,100],qsbDepth:[0,90],qsbDrift:[0,30],volume:[0,100],threshold:[50,100],revReps:[1,10],revPause:[0.5,5],keyerWpm:[5,50],kEchoBest:[0,100000],kRainBest:[0,10000000],confCount:[10,100],confPairsV:[0,9]};
+var ENUM = {mode:["koch","twice","call","text","swl","review","machine"],confSub:["listen"],mmSrc:["lesson","pick"],textSrc:["proverbes","poemes","both"],trackRange:["30","90","all"],trackView:["day","try"],trackScope:["all","koch"],draw:["random","recent"],revOrder:["koch","shuffle","newfirst"],keyerType:["straight","iambic"],iambicMode:["A","B"],keyerTarget:["free","chars","groups","words","call","echo","rain"]};
+var RECORD_MODES = ["koch","custom","call","text","machine","swl","keyer","conf"];
+/* Paires de caractères souvent confondus */
+var CONF_PAIRS = ["SH","H5","UV","V4","DB","Z7","/C","21"];
+function pairName(p){ return p[0] + "\u2009–\u2009" + p[1]; }
+/* « * » dans une copie : caractère non reconnu, compté comme une erreur sans décaler la suite */
+var UNKNOWN = "*";
+function isCopyChar(c){ return c === UNKNOWN || hasMorse(c); }
+var CONF_SHARE = 0.35;   /* 35 % de caractères des paires, 65 % de caractères maîtrisés */
+var BOOL = ["textPunct","callPortable","callCept","noise","qsb","revLoop","keepAlive","keyerAuto","keyerSwap"];
 
 function cleanSettings(o){
   var r = {}; for(var k in DEF) r[k] = DEF[k];
@@ -1230,7 +1327,9 @@ function cleanSettings(o){
     if(typeof o[k] === "string" && /^[A-Za-z0-9]{1,24}$/.test(o[k]) && ["Escape","Tab"].indexOf(o[k]) < 0) r[k] = o[k];
     if(typeof o[k + "Lbl"] === "string") r[k + "Lbl"] = o[k + "Lbl"].replace(/[\u0000-\u001f<>]/g, "").slice(0, 20) || r[k];
   });
-  r.keyerWpm = Math.round(r.keyerWpm);
+  r.keyerWpm = Math.round(r.keyerWpm); r.confCount = Math.round(r.confCount);
+  if(typeof o.mmChars === "string"){ var seenM = {}; r.mmChars = o.mmChars.toUpperCase().split("").filter(function(c){ if(KOCH.indexOf(c) < 0 || seenM[c]) return false; seenM[c] = 1; return true; }).join(""); }
+  if(typeof o.confPairs === "string") r.confPairs = o.confPairs.toUpperCase().split(",").filter(function(x){ return CONF_PAIRS.indexOf(x) >= 0; }).join(",");
   if(typeof o.custom === "string"){
     var seen = {}, c = "";
     o.custom.toUpperCase().split("").forEach(function(ch){ if(KOCH.indexOf(ch) >= 0 && !seen[ch]){ seen[ch]=1; c += ch; } });
@@ -1250,7 +1349,7 @@ function cleanStation(o){
 
 /* ================= Historique ================= */
 var TIME_RE = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
-function cleanTok(x){ return String(x == null ? "" : x).toUpperCase().slice(0,40).split("").filter(hasMorse).join(""); }
+function cleanTok(x){ return String(x == null ? "" : x).toUpperCase().slice(0,40).split("").filter(isCopyChar).join(""); }
 function cleanRecord(r){
   if(!r || typeof r !== "object") return null;
   var time = String(r.time || ""), m = TIME_RE.exec(time);
@@ -1272,17 +1371,60 @@ function cleanRecord(r){
   if(nr) out.id = "lcwo-" + nr;
   else if(typeof r.id === "string" && /^[a-z0-9-]{1,40}$/.test(r.id)) out.id = r.id;
   else out.id = "t-" + time.replace(/\D/g,"") + "-" + (lesson != null ? lesson : mode);
-  if(typeof r.label === "string") out.label = r.label.replace(/[\u0000-\u001f]/g,"").slice(0,80);
+  if(typeof r.label === "string") out.label = r.label.replace(/[\u0000-\u001f]/g,"").replace(/^Morse machine/, "Tac au tac").slice(0,80); // nom changé en 2.14
+  var inf = cleanInfo(r.info);
+  if(inf){ fixPool(inf, out); out.info = inf; }
   if(src === "app" && Array.isArray(r.pairs)){
     out.pairs = r.pairs.slice(0,1500).filter(function(p){ return Array.isArray(p) && p.length === 2; })
       .map(function(p){ return [cleanTok(p[0]), cleanTok(p[1])]; });
   }
   return out;
 }
+/* Détails d’une séance : réglages, caractères joués, compteurs et top 5 des erreurs.
+   Chaque champ est vérifié : rien d’autre n’est conservé. */
+var INFO_NUM = ["glen","minutes","n","ok","err","shown","freq","targets"];
+function cleanInfo(i){
+  if(!i || typeof i !== "object" || Array.isArray(i)) return null;
+  var o = {};
+  if(typeof i.pool === "string"){ var pl = i.pool.toUpperCase().slice(0, 80).split("").filter(isCopyChar).join(""); if(pl) o.pool = pl; }   // jusqu’à 41 caractères (leçon 40)
+  if(i.draw === "random" || i.draw === "recent") o.draw = i.draw;
+  if(i.src === "lesson" || i.src === "pick" || i.src === "missed") o.src = i.src;
+  INFO_NUM.forEach(function(k){ var v = Number(i[k]); if(i[k] != null && isFinite(v) && v >= 0 && v <= 100000) o[k] = Math.round(v*10)/10; });
+  ["noise","qsb"].forEach(function(k){ if(typeof i[k] === "boolean") o[k] = i[k]; });
+  if(Array.isArray(i.top)){
+    var top = i.top.slice(0, 5).filter(function(t){ return Array.isArray(t) && t.length === 4; }).map(function(t){
+      return [cleanTok(t[0]).slice(0, 1), Math.max(0, Math.round(Number(t[1]) || 0)), Math.max(0, Math.round(Number(t[2]) || 0)),
+        String(t[3] == null ? "" : t[3]).split("").filter(function(c){ return isCopyChar(c) || c === "∅"; }).join("").slice(0, 8)];
+    }).filter(function(t){ return t[0]; });
+    if(top.length) o.top = top;
+  }
+  return Object.keys(o).length ? o : null;
+}
+/* Top 5 des caractères manqués : [caractère, erreurs, occurrences, pris pour (du plus fréquent au moins fréquent)] */
+function topErrors(pairs){
+  if(!pairs || !pairs.length) return [];
+  return analyze(pairs).list.slice(0, 5).map(function(it){
+    var conf = Object.keys(it.conf).sort(function(a, b){ return it.conf[b] - it.conf[a]; }).join("");
+    return [it.c, it.err, it.occ, conf];
+  });
+}
+function topText(r, n){
+  var top = r.info && r.info.top ? r.info.top : r.pairs ? topErrors(r.pairs) : [];
+  return top.slice(0, n || 3).map(function(t){ return t[0] + NB + "×" + t[1]; }).join(", ");
+}
+/* Jusqu’en 2.18, le pool était tronqué à 40 caractères : il manquait le X de la leçon 40. */
+var POOL_FIXED = 0;
+function fixPool(inf, rec){
+  var L = rec.lesson, m = /leçon (\d+)$/.exec(rec.label || "");
+  if(L == null && m) L = +m[1];
+  var full = KOCH.slice(0, 41).join("");
+  if(L === 40 && inf.pool && inf.pool.length === 40 && full.indexOf(inf.pool) === 0){ inf.pool = full; POOL_FIXED++; }
+}
 function loadHistory(){
   var raw = sget(K.history, []);
   if(!Array.isArray(raw)) return [];
   var out = [], ids = {};
+  POOL_FIXED = 0;
   raw.forEach(function(r){ var c = cleanRecord(r); if(c && !ids[c.id]){ ids[c.id] = 1; out.push(c); } });
   out.sort(function(a,b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
   return out;
@@ -1302,7 +1444,7 @@ function mergeRecords(recs){
 }
 function recordLabel(r){
   if(r.mode === "koch") return r.label || "Leçon " + r.lesson;
-  return r.label || ({custom:"Caractères choisis", call:"Indicatifs", text:"Texte en clair", machine:"Morse machine", swl:"Écoute SWL", keyer:"Manipulateur"})[r.mode];
+  return r.label || ({custom:"Caractères choisis", call:"Indicatifs", text:"Texte en clair", machine:"Tac au tac", swl:"Écoute SWL", keyer:"Manipulateur", conf:"Confusions"})[r.mode];
 }
 
 /* ================= État ================= */
@@ -1314,10 +1456,12 @@ function initData(){
     var old = sget("koch-trainer-settings", null); // version 1.0.0
     if(old){ st = old; sdel("koch-trainer-settings"); }
   }
+  if(st && typeof st === "object" && typeof st.confPairs === "string" && !(st.confPairsV >= 2)){ st.confPairs += ",/C,21"; st.confPairsV = 2; } // version 2.9
   if(st && typeof st === "object" && st.draw === "twice"){ st.draw = "random"; if(!st.mode || st.mode === "koch") st.mode = "twice"; } // version 2.2
   S = cleanSettings(st);
   STATION = cleanStation(sget(K.station, null));
   HIST = loadHistory();
+  if(POOL_FIXED) saveHistory();   // migration 2.19 : pool de la leçon 40 complété
   PASTED = cleanPasted(sget(K.pasted, []));
   if(meta && typeof meta === "object" && Number(meta.schema) > SCHEMA){
     toast("Ces données viennent d’une version plus récente de l’application ; certaines informations peuvent être ignorées.");
@@ -1387,7 +1531,9 @@ function callSetup(n){
     if(p[1] && !d) return null;
     return [p[0], d, p[2], p[3]];
   }).filter(Boolean);
-  return {pats: letters.length >= 3 ? pats : [], letters:letters, portable: !!(set["/"] && set.P && set.M)};
+  var portable = !!(set["/"] && set.P && set.M);
+  var visit = portable ? CEPT_VISIT.filter(function(v){ return inLesson(v, set); }) : [];
+  return {pats: letters.length >= 3 ? pats : [], letters:letters, portable:portable, visit:visit};
 }
 var CALL_MIN = (function(){ for(var n=1;n<=MAX_LESSON;n++){ if(callSetup(n).pats.length) return n; } return null; })();
 function genCallFrom(cs){
@@ -1396,7 +1542,12 @@ function genCallFrom(cs){
   var c = p[0] + (p[1] ? p[1][rnd(p[1].length)] : "");
   var n = p[2][rnd(p[2].length)];
   for(i=0;i<n;i++) c += cs.letters[rnd(cs.letters.length)];
-  if(S.callPortable && cs.portable){ var x = rnd(100); if(x < 9) c += "/P"; else if(x < 13) c += "/M"; }
+  var home = CEPT_HOME[p[0]], visit = cs.visit ? cs.visit.filter(function(v){ return v !== home; }) : [];
+  if(S.callCept && home && visit.length && rnd(100) < 10){
+    // En séjour dans un autre pays CEPT : /P ou /M obligatoire
+    return visit[rnd(visit.length)] + "/" + c + (rnd(3) ? "/P" : "/M");
+  }
+  if(S.callPortable && cs.portable){ var x = rnd(100); if(x < 9) c += "/P"; else if(x < 13) c += "/M"; else if(x < 15) c += "/MM"; }
   return c;
 }
 
@@ -1514,6 +1665,27 @@ function buildSwl(){
   return {tokens:tokens, segments:segs, qso:q, duration:dur, mode:"swl", lesson:null, label:"Écoute SWL", unit:"mot"};
 }
 
+/* ---- Confusions : paires de caractères proches à l’oreille ---- */
+function confAvailable(n){ var set = lessonSet(n == null ? S.lesson : n); return CONF_PAIRS.filter(function(p){ return set[p[0]] && set[p[1]]; }); }
+function confActive(){ var en = S.confPairs.split(","); return confAvailable().filter(function(p){ return en.indexOf(p) >= 0; }); }
+function confMastered(pairs){
+  var inP = {}; pairs.join("").split("").forEach(function(c){ inP[c] = 1; });
+  return lessonChars(S.lesson).filter(function(c){ return !inP[c]; });
+}
+var CONF_MIN = (function(){ for(var n=1;n<=MAX_LESSON;n++){ if(confAvailable(n).length) return n; } return null; })();
+/* Un tirage : 35 % dans une paire, 65 % parmi les caractères maîtrisés */
+function confDraw(pairs, mastered, pair){
+  if(Math.random() < CONF_SHARE || !mastered.length){ var p = pair || pairs[rnd(pairs.length)]; return {c:p[rnd(2)], pair:p}; }
+  return {c:mastered[rnd(mastered.length)], pair:null};
+}
+/* Un groupe : une paire est choisie pour tout le groupe, pour bien faire entendre le contraste */
+function confGroup(pairs, mastered){
+  var p = pairs[rnd(pairs.length)], g = "";
+  for(var i=0;i<S.glen;i++) g += confDraw(pairs, mastered, p).c;
+  return g;
+}
+function confLabel(pairs){ return pairs.map(pairName).join(", "); }
+
 /* Renvoie null si l’exercice n’est pas possible avec la leçon choisie. */
 function buildContent(opt){
   if(opt && opt.replay) return cloneContent(opt.replay);
@@ -1548,6 +1720,12 @@ function buildContent(opt){
   if(S.mode === "call"){
     var cs = callSetup(S.lesson); if(!cs.pats.length) return null;
     return {tokens: fillTokens(function(){ return genCallFrom(cs); }, T, total), mode:"call", lesson:null, label:"Indicatifs, leçon " + S.lesson, unit:"indicatif"};
+  }
+  if(S.mode === "conf"){
+    var cp = confActive(); if(!cp.length) return null;
+    var cm = confMastered(cp), cpool = lessonChars(S.lesson);
+    return {tokens: fillTokens(function(){ return confGroup(cp, cm); }, T, total),
+      mode:"conf", lesson:null, label:"Confusions (" + confLabel(cp) + ")", pool:cpool, unit:"groupe"};
   }
   if(S.mode === "swl"){
     if(S.lesson < SWL_MIN) return null;
@@ -1699,10 +1877,17 @@ function playChars(list){
 }
 
 /* ================= Correction ================= */
-function normalizeCopy(text){
-  return text.replace(/œ/g,"oe").replace(/Œ/g,"OE").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-    .toUpperCase().replace(/[’']/g," ").split(/\s+/)
-    .map(function(t){ return t.split("").filter(hasMorse).join(""); }).filter(Boolean).slice(0,2000);
+/* Lettres accentuées tapées comme leur lettre de base : é è ê ë donnent E, ç donne C, œ donne OE */
+function foldAccents(text){
+  return String(text).replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/æ/g,"ae").replace(/Æ/g,"AE")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+}
+/* L’apostrophe sépare les mots ; dans les textes en clair, le trait d’union aussi (comme à l’émission) */
+function normalizeCopy(text, isText){
+  var t = foldAccents(text).replace(/[’'‘`´]/g," ");
+  if(isText) t = t.replace(/[-‐–—]/g," ");
+  return t.split(/\s+/)
+    .map(function(t){ return t.split("").filter(isCopyChar).join(""); }).filter(Boolean).slice(0,2000);
 }
 function lev(a, b){
   var n = a.length, m = b.length; if(!n) return m; if(!m) return n;
@@ -1735,6 +1920,38 @@ function alignTokens(A, B){
     else { pairs.push(["", B[j-1]]); j--; }
   }
   return pairs.reverse();
+}
+/* Textes en clair : alignement caractère par caractère de tout le texte (espaces ignorés), puis chaque mot émis
+   reçoit les caractères copiés qui lui correspondent. Une lettre oubliée, deux mots collés ou un mot coupé en deux
+   ne décalent pas la suite : seul le mot concerné est faux. */
+function projectWords(sent, got){
+  var S = sent.join(""), G = got.join(""), ops = alignChars(S, G).ops;
+  var out = sent.map(function(){ return ""; }), ins = sent.map(function(){ return []; }); ins.push([]);
+  var bound = {0:1}, acc = 0; got.forEach(function(t){ acc += t.length; bound[acc] = 1; });
+  var w = 0, pos = 0, gi = 0, k = 0;
+  function skip(){ while(w < sent.length && !sent[w].length) w++; }
+  skip();
+  while(k < ops.length){
+    var op = ops[k];
+    if(op.t === "extra"){
+      var run = "", g0 = gi;
+      while(k < ops.length && ops[k].t === "extra"){ run += ops[k].r; gi++; k++; }
+      if(pos === 0 && bound[g0] && bound[gi]) ins[w].push(run);        // mot entier ajouté : affiché à part
+      else if(pos > 0 || w === 0) out[Math.min(w, sent.length - 1)] += run;
+      else out[w - 1] += run;
+      continue;
+    }
+    if(op.r) gi++;
+    if(w < sent.length){
+      out[w] += op.r || "";
+      if(++pos >= sent[w].length){ w++; pos = 0; skip(); }
+    }
+    k++;
+  }
+  var pairs = [];
+  sent.forEach(function(s, i){ ins[i].forEach(function(x){ pairs.push(["", x]); }); pairs.push([s, out[i]]); });
+  ins[sent.length].forEach(function(x){ pairs.push(["", x]); });
+  return pairs;
 }
 /* Alignement caractère par caractère */
 function alignChars(s, r){
@@ -1795,27 +2012,28 @@ function refreshHeader(){
   $("stToday").textContent = st.today;
   $("stStreak").textContent = st.current;
   Array.prototype.forEach.call(document.querySelectorAll(".thr-val"), function(e){ e.textContent = S.threshold + NB + "%"; });
-  $("footer").textContent = APP_NAME + ", version " + APP_VERSION + (STATION.call ? ", station " + STATION.call : "");
+  $("footer").textContent = APP_NAME + ", version " + APP_VERSION + ", d’après LCWO de DJ5CW" + (STATION.call ? ", station " + STATION.call : "");
 }
 
 /* ================= Entraînement : réglages ================= */
 var NUM_INPUTS = ["freq","cwpm","ewpm","minutes","glen"];
-var MODE_NAMES = {koch:"Leçon Koch", twice:"Chaque caractère deux fois", custom:"Caractères choisis", call:"Indicatifs", text:"Texte en clair", swl:"Écoute SWL", review:"Révision", machine:"Morse machine"};
+var MODE_NAMES = {koch:"Leçon Koch", twice:"Chaque caractère deux fois", call:"Indicatifs", text:"Texte en clair", swl:"Écoute SWL", conf:"Confusions", review:"Révision", machine:"Tac au tac"};
 var MODE_DESC = {koch:"Groupes de caractères tirés au hasard dans votre leçon. Écoutez, recopiez, validez.",
   twice:"Tous les caractères de la leçon, deux fois chacun, mélangés. Écoutez, recopiez, validez.",
   custom:"Groupes formés uniquement des caractères que vous cochez. Écoutez, recopiez, validez.",
   call:"Indicatifs radioamateurs réalistes. Écoutez, recopiez, validez.",
   text:"Mots, proverbes et poèmes français. Écoutez, recopiez, validez.",
   swl:"Un QSO entre deux stations. Écoutez, relevez les indicatifs et les rapports, validez.",
+  conf:"Les paires de caractères qui se ressemblent à l’oreille, mêlées à des caractères que vous maîtrisez.",
   review:"Chaque caractère de la leçon affiché en grand et joué plusieurs fois.",
   machine:"Un caractère de la leçon est joué, vous tapez la touche correspondante."};
-function isListenMode(m){ return ["koch","twice","custom","call","text","swl"].indexOf(m || S.mode) >= 0; }
+function isListenMode(m){ m = m || S.mode; return ["koch","twice","custom","call","text","swl","conf"].indexOf(m) >= 0; }
 function writeUI(){
   NUM_INPUTS.forEach(function(k){ $(k).value = S[k]; });
   $("lesson").value = S.lesson;
   $("noise").checked = S.noise; $("qsb").checked = S.qsb;
   $("noiseLvl").value = S.noiseLvl; $("qsbDepth").value = S.qsbDepth; $("qsbDrift").value = S.qsbDrift;
-  $("callPortable").checked = S.callPortable; $("textPunct").checked = S.textPunct;
+  $("callPortable").checked = S.callPortable; $("callCept").checked = S.callCept; $("textPunct").checked = S.textPunct;
   updateOutputs();
   setSeg($("textSeg"), "src", S.textSrc);
   setSeg($("drawSeg"), "draw", S.draw);
@@ -1837,7 +2055,7 @@ function readUI(){
   o.lesson = $("lesson").value;
   o.noise = $("noise").checked; o.qsb = $("qsb").checked;
   o.noiseLvl = $("noiseLvl").value; o.qsbDepth = $("qsbDepth").value; o.qsbDrift = $("qsbDrift").value;
-  o.callPortable = $("callPortable").checked; o.textPunct = $("textPunct").checked;
+  o.callPortable = $("callPortable").checked; o.callCept = $("callCept").checked; o.textPunct = $("textPunct").checked;
   S = cleanSettings(o);
   NUM_INPUTS.forEach(function(k){ $(k).value = S[k]; });
   saveSettings(); updateOutputs(); updateModeUI(); updateTimeLabel();
@@ -1856,6 +2074,26 @@ function recentText(){
   if(r[2]) t += " et celui d’avant (" + r[2] + ") " + f(RECENT_WEIGHTS[0]) + " fois";
   return t + ".";
 }
+function renderConf(){
+  var box = $("confPairsBox"); if(!box) return;
+  box.textContent = "";
+  var av = confAvailable(), en = S.confPairs.split(",");
+  CONF_PAIRS.forEach(function(p){
+    var ok = av.indexOf(p) >= 0;
+    box.appendChild(h("button", {type:"button", class:"chip cpair", "aria-pressed": String(ok && en.indexOf(p) >= 0), disabled: !ok || !!session,
+      title: ok ? null : "Pas encore dans la leçon " + S.lesson, "aria-label": "Paire " + p[0] + " et " + p[1] + (ok ? "" : ", pas encore dans la leçon"),
+      onclick:function(){
+        var cur = S.confPairs ? S.confPairs.split(",") : [];
+        cur = cur.indexOf(p) >= 0 ? cur.filter(function(x){ return x !== p; }) : cur.concat([p]);
+        S.confPairs = CONF_PAIRS.filter(function(x){ return cur.indexOf(x) >= 0; }).join(",");
+        saveSettings(); updateModeUI(); updateTimeLabel(); updateStartable();
+      }}, pairName(p)));
+  });
+  var act = confActive(), mas = confMastered(act), blk = modeBlock("conf");
+  $("confNote").textContent = blk ? blk :
+    "35" + NB + "% des caractères viennent des paires cochées (" + confLabel(act) + "), 65" + NB + "% des " + mas.length + " autres caractères de la leçon " + S.lesson + "." +
+    " Chaque groupe fait entendre une même paire, avec la durée et la taille de groupes réglées ci-dessous.";
+}
 function twiceMode(){ return S.mode === "twice"; }
 function twiceDuration(){
   var T = timing(S.cwpm, S.ewpm), n = lessonChars(S.lesson).length*2, groups = Math.ceil(n/S.glen);
@@ -1867,6 +2105,7 @@ function modeBlock(m){
   if(m === "call" && !callSetup(S.lesson).pats.length) return CALL_MIN ? "Disponible à partir de la leçon " + CALL_MIN + " (il faut au moins un chiffre)." : "Indisponible.";
   if(m === "text" && !textSetup(S.lesson).kind) return TEXT_MIN ? "Disponible à partir de la leçon " + TEXT_MIN + " (assez de mots possibles)." : "Indisponible.";
   if(m === "custom" && !customPool().length) return "Choisissez au moins un caractère.";
+  if(m === "conf" && !confActive().length) return confAvailable().length ? "Choisissez au moins une paire." : "Disponible à partir de la leçon " + CONF_MIN + " (première paire" + NB + ": U et V).";
   if(m === "swl" && S.lesson < SWL_MIN) return "Disponible à la leçon " + SWL_MIN + ", quand toutes les lettres et tous les chiffres sont appris.";
   return null;
 }
@@ -1883,7 +2122,8 @@ function updateModeUI(){
   $("copyArea").hidden = swl; $("swlForm").hidden = !swl;
   $("copyLabel").hidden = swl;
   $("rowMinutes").hidden = !listen || m === "twice" || swl;
-  $("rowGlen").hidden = !(m === "koch" || m === "twice" || m === "custom");
+  $("rowGlen").hidden = !(m === "koch" || m === "twice" || m === "custom" || (m === "conf" && listen));
+  renderConf(); renderMM();
   $("minutes").disabled = !!session;
 
   // sous-titres des exercices indisponibles
@@ -1903,17 +2143,18 @@ function updateModeUI(){
   $("twiceHint").textContent = "Les " + n + " caractères de la leçon apparaissent chacun deux fois, dans le désordre, soit " + plural(Math.ceil(2*n/S.glen), "groupe", "groupes") + " (environ " + fmtClock(twiceDuration()) + "). La durée dépend du nombre de caractères.";
   // Indicatifs
   var cs = callSetup(S.lesson);
-  $("callNote").textContent = cb ? cb : "Préfixes réels (" + cs.pats.slice(0,8).map(function(x){ return x[0]; }).join(", ") + (cs.pats.length > 8 ? "…" : "") + ") et suffixes formés uniquement avec les caractères de la leçon " + S.lesson + ". Recopiez un indicatif par ligne ou séparés par des espaces.";
+  $("callNote").textContent = cb ? cb : "Préfixes réels (" + cs.pats.slice(0,8).map(function(x){ return x[0]; }).join(", ") + (cs.pats.length > 8 ? "…" : "") + ") et suffixes formés uniquement avec les caractères de la leçon " + S.lesson + "." + (cs.visit.length ? " Stations en séjour CEPT possibles avec les préfixes " + cs.visit.slice(0,10).join(", ") + (cs.visit.length > 10 ? "…" : ".") : "") + " Recopiez un indicatif par ligne ou séparés par des espaces.";
   $("callPortableRow").hidden = !cs.portable;
+  $("callCeptRow").hidden = !cs.visit.length;
   // Texte
   var ts = textSetup(S.lesson), set = lessonSet(S.lesson);
   var tnote = tb ? tb : ts.kind === "texts" ? ts.texts.length + " textes s’écrivent entièrement avec les caractères de la leçon " + S.lesson + "." :
     "Pas assez de textes complets avec les caractères de la leçon " + S.lesson + "" + NB + ": l’écoute utilise " + ts.words.length + " mots français possibles, tirés au hasard.";
-  $("textNote").textContent = tnote + " Les accents et apostrophes ne sont pas transmis. Recopiez mot par mot, séparés par des espaces.";
+  $("textNote").textContent = tnote + " Les accents, apostrophes et traits d’union ne sont pas transmis. Vous pouvez taper é, è, ç… comme la lettre simple, et une apostrophe ou un trait d’union vaut un espace. La correction suit le texte mot à mot : une lettre oubliée ou deux mots collés ne décalent pas la suite.";
   var punctOk = set["."] && set[","] && set["?"];
   $("textPunctRow").hidden = !punctOk;
 }
-function contentSig(){ return JSON.stringify([S.mode,S.lesson,S.draw,S.glen,S.minutes,S.custom,S.textSrc,S.textPunct,S.callPortable,S.cwpm,S.ewpm]); }
+function contentSig(){ return JSON.stringify([S.confSub,S.confPairs,S.mode,S.lesson,S.draw,S.glen,S.minutes,S.custom,S.textSrc,S.textPunct,S.callPortable,S.callCept,S.cwpm,S.ewpm]); }
 function swlEstimate(){ var T = timing(S.cwpm, S.ewpm); return 95 * (tokDur("ABCD", T) + T.gw) + 6; }
 function contentDuration(c){
   if(c.duration) return c.duration;
@@ -1956,7 +2197,7 @@ function renderKochChars(){
   $("nextLesson").disabled = S.lesson >= MAX_LESSON || !!session;
 }
 function renderCustom(){
-  var box = $("customChars"); box.textContent = "";
+  var box = $("customChars"); if(!box) return; box.textContent = "";
   var chars = lessonChars(S.lesson);
   [["Lettres", LETTERS], ["Chiffres", DIGITS], ["Signes", SIGNS]].forEach(function(gr){
     var list = gr[1].filter(function(c){ return chars.indexOf(c) >= 0; });
@@ -1982,7 +2223,7 @@ function setPlaying(on){
   $("playBtn").textContent = on ? "Recommencer du début" : (played && !played.graded && played.heard ? "Réécouter" : "Lancer l’écoute");
   $("stopBtn").hidden = !on;
   $("checkBtn").disabled = !(played && played.heard);
-  NUM_INPUTS.concat(["lesson","noise","qsb","noiseLvl","qsbDepth","qsbDrift","callPortable","textPunct"]).forEach(function(k){ $(k).disabled = on; });
+  NUM_INPUTS.concat(["lesson","noise","qsb","noiseLvl","qsbDepth","qsbDrift","callPortable","callCept","textPunct"]).forEach(function(k){ $(k).disabled = on; });
   Array.prototype.forEach.call(document.querySelectorAll("#exBox button, #textSeg button, #drawSeg button, [data-preset]"), function(b){ b.disabled = on; });
   renderKochChars(); renderCustom();
   $("revBtn").disabled = on; $("mmBtn").disabled = on;
@@ -2096,7 +2337,7 @@ function lineProblems(strict){
   var caretLine = ta.value.slice(0, ta.selectionStart).split("\n").length - 1;
   var focused = document.activeElement === ta, n = 0;
   lines.forEach(function(l, i){
-    var toks = normalizeCopy(l); n += toks.length;
+    var toks = normalizeCopy(l, c.unit === "mot"); n += toks.length;
     var wrong = toks.filter(function(t){ return !allowed[t.length]; });
     if(!wrong.length) return;
     var tooLong = wrong.some(function(t){ return t.length > maxLen; });
@@ -2143,14 +2384,21 @@ function tryCheck(){
 function check(){
   if(!played || !played.heard) return;
   var sent = played.tokens.slice(0, played.heard);
-  var got = normalizeCopy($("copy").value);
-  var pairs = alignTokens(sent, got);
-  var total = 0, errors = 0, okGroups = 0;
-  pairs.forEach(function(p){ total += p[0].length; var d = lev(p[0], p[1]); errors += d; if(p[0] && !d) okGroups++; });
+  var isText = played.unit === "mot";
+  var got = normalizeCopy($("copy").value, isText);
+  var pairs = isText ? projectWords(sent, got) : alignTokens(sent, got);
+  /* Erreurs = distance de Levenshtein entre tout le texte émis et toute la copie (espaces ignorés) :
+     nombre minimal de substitutions, omissions et ajouts de caractères. */
+  var sentStr = sent.join(""), gotStr = got.join("");
+  var total = sentStr.length, errors = lev(sentStr, gotStr), okGroups = 0;
+  pairs.forEach(function(p){ if(p[0] && p[0] === p[1]) okGroups++; });
   var acc = total ? Math.max(0, (total - errors)/total*100) : 0;
   acc = Math.round(acc*10)/10;
+  var info = {n:sent.length, err:errors, glen: played.unit === "groupe" ? S.glen : null, minutes: played.unit === "groupe" && S.mode !== "twice" ? S.minutes : null,
+    pool: played.pool ? played.pool.join("") : null, draw: played.mode === "koch" && S.mode === "koch" && !played.targetedOpt ? S.draw : null,
+    noise:S.noise, qsb:S.qsb, freq:S.freq, top:topErrors(pairs)};
   var rec = cleanRecord({src:"app", mode:played.mode, lesson:played.lesson, speed:S.cwpm, eff:S.ewpm, acc:acc,
-    time: played.recordId ? played.recordTime : stamp(new Date()), label:played.label, pairs:pairs,
+    time: played.recordId ? played.recordTime : stamp(new Date()), label:played.label, pairs:pairs, info:info,
     id: played.recordId || ("a" + Date.now().toString(36) + rnd(1e6).toString(36))});
   if(rec){
     if(played.recordId){ for(var i=0;i<HIST.length;i++){ if(HIST[i].id === rec.id){ HIST[i] = rec; break; } } saveHistory(); }
@@ -2159,6 +2407,7 @@ function check(){
   var an = analyze(pairs);
   played.graded = true;
   lastResult = {pairs:pairs, acc:acc, analysis:an, pass: acc >= S.threshold, sent:sent};
+  if(played.mode === "koch" && played.lesson) lastResult.trend = kochTrend(played.lesson);
   renderResult(errors, total, okGroups);
   refreshHeader();
   setPlaying(false); setPrimary("play");
@@ -2174,23 +2423,39 @@ function cellsRow(ops, which){
   });
   return row;
 }
+/* Passage de leçon : moyenne des trois dernières écoutes Leçon Koch de la leçon, au moins égale au seuil */
+var TREND_N = 3;
+function kochTrend(lesson){
+  var list = [];
+  for(var i = HIST.length - 1; i >= 0 && list.length < TREND_N; i--){ var r = HIST[i]; if(r.mode === "koch" && r.lesson === lesson) list.unshift(r.acc); }
+  var avg = list.length ? list.reduce(function(a,b){ return a+b; }, 0) / list.length : 0;
+  avg = Math.round(avg*10)/10;
+  return {n:list.length, list:list, avg:avg, ok: list.length >= TREND_N && avg >= S.threshold};
+}
 function renderResult(errors, total, okGroups){
   var r = lastResult, p = played;
   $("resAcc").textContent = fmtPct(r.acc);
   var st = $("resState"); st.textContent = "";
-  st.appendChild(h("span", {class:"state " + (r.pass ? "pass" : "fail"), text: r.pass ? "Seuil atteint" : "Sous le seuil de " + S.threshold + NB + "%"}));
+  var tr = r.trend;
+  if(tr) st.appendChild(h("span", {class:"state " + (tr.ok ? "pass" : r.pass ? "mid" : "fail"),
+    text: tr.ok ? "Passage validé" : r.pass ? "Seuil atteint sur cette écoute" : "Sous le seuil de " + S.threshold + NB + "%"}));
+  else st.appendChild(h("span", {class:"state " + (r.pass ? "pass" : "fail"), text: r.pass ? "Seuil atteint" : "Sous le seuil de " + S.threshold + NB + "%"}));
   var errPct = Math.round((100 - r.acc)*10)/10;
   $("resErr").textContent = fmtPct(errPct);
   var ins = r.analysis.insertions;
-  $("resErrSub").textContent = plural(errors, "erreur", "erreurs") + (ins ? " (dont " + ins + " en trop)" : "") + " sur " + plural(total, "caractère émis", "caractères émis");
+  $("resErrSub").textContent = plural(errors, "erreur", "erreurs") + " sur " + plural(total, "caractère émis", "caractères émis");
   var u = p.unit, us = u === "mot" ? "mots" : u + "s";
   $("resGrpLabel").textContent = (u === "mot" ? "Mots" : u === "indicatif" ? "Indicatifs" : "Groupes") + " justes";
   $("resGrp").textContent = okGroups + " / " + r.sent.length;
   $("resGrpSub").textContent = plural(r.sent.length, u + " émis", us + " émis");
 
   var v;
-  if(p.mode === "koch" && r.pass) v = p.lesson < MAX_LESSON ? "Objectif atteint. Vous pouvez passer à la leçon " + (p.lesson+1) + "." : "Objectif atteint sur la dernière leçon : tous les caractères sont acquis.";
-  else if(p.mode === "koch") v = "Pour passer à la leçon suivante, visez " + S.threshold + NB + "% ou plus. Réécoutez les caractères à revoir puis refaites une écoute.";
+  if(tr){
+    var avgTxt = tr.n > 1 ? "Moyenne de vos " + tr.n + " dernières écoutes de la leçon " + p.lesson + NB + ": " + fmtPct(tr.avg) + " (" + tr.list.map(fmtPct).join(", ") + "). " : tr.n ? "Première écoute enregistrée pour la leçon " + p.lesson + NB + ": " + fmtPct(tr.avg) + ". " : "";
+    if(tr.ok) v = avgTxt + (p.lesson < MAX_LESSON ? "Objectif atteint, vous pouvez passer à la leçon " + (p.lesson+1) + "." : "Objectif atteint sur la dernière leçon : tous les caractères sont acquis.");
+    else if(tr.n < TREND_N) v = avgTxt + "Le passage à la leçon suivante demande " + TREND_N + " écoutes de cette leçon avec une moyenne de " + S.threshold + NB + "% ou plus" + NB + ": encore " + plural(TREND_N - tr.n, "écoute", "écoutes") + " au minimum.";
+    else v = avgTxt + "Le passage à la leçon suivante demande une moyenne de " + S.threshold + NB + "% ou plus sur vos " + TREND_N + " dernières écoutes. " + (r.pass ? "Continuez : chaque écoute au seuil fait monter la moyenne." : "Réécoutez les caractères à revoir puis refaites une écoute.");
+  }
   else v = r.pass ? "Objectif atteint." : "Sous le seuil de " + S.threshold + NB + "%. Une écoute ciblée sur les caractères à revoir peut aider.";
   $("verdict").textContent = v;
 
@@ -2219,8 +2484,8 @@ function renderResult(errors, total, okGroups){
   $("rowWeighted").hidden = !an.vital.length;
   $("weightedDesc").textContent = "Mêmes caractères, mais les caractères à revoir (" + an.vital.join(" ") + ") reviennent trois fois plus souvent.";
   $("rowMissed").hidden = !missed.length;
-  $("missedDesc").textContent = "Écoute composée uniquement des caractères manqués" + NB + ": " + missed.join(" ") + ".";
-  var adv = p.mode === "koch" && r.pass && p.lesson < MAX_LESSON;
+  $("missedDesc").textContent = "Un caractère manqué à la fois, à reconnaître au clavier" + NB + ": " + missed.join(" ") + ".";
+  var adv = !!(tr && tr.ok) && p.lesson < MAX_LESSON;
   $("rowAdvance").hidden = !adv;
   if(adv) $("advanceBtn").textContent = "Passer à la leçon " + (p.lesson+1);
   $("newBtn").classList.toggle("primary", !adv && !an.vital.length);
@@ -2246,7 +2511,7 @@ function renderResAnalysis(an){
 }
 
 /* ================= Écoute SWL : correction du relevé ================= */
-function swlNorm(s){ return String(s || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9\/]/g,""); }
+function swlNorm(s){ return foldAccents(s || "").replace(/[^A-Z0-9\/]/g,""); }
 function rstNorm(s){ return swlNorm(s).replace(/N/g,"9").replace(/T/g,"0"); }
 function pwrNorm(s){ var m = swlNorm(s).match(/[0-9]+/); return m ? String(Number(m[0])) : ""; }
 function checkSwl(){
@@ -2269,7 +2534,7 @@ function checkSwl(){
     });
   });
   var acc = n ? Math.round(ok/n*1000)/10 : 0;
-  var rec = cleanRecord({src:"app", mode:"swl", speed:S.cwpm, eff:S.ewpm, acc:acc,
+  var rec = cleanRecord({src:"app", mode:"swl", speed:S.cwpm, eff:S.ewpm, acc:acc, info:{n:n, ok:ok, err:n - ok, noise:S.noise, qsb:S.qsb, top:topErrors(pairs)},
     time: played.recordId ? played.recordTime : stamp(new Date()), label:"Écoute SWL " + q.a.call + " et " + q.b.call, pairs:pairs,
     id: played.recordId || ("s" + Date.now().toString(36) + rnd(1e6).toString(36))});
   if(rec){
@@ -2359,7 +2624,7 @@ function updatePastedInfo(){
   $("histInfo").textContent = PASTED.length === 0 ? "Aucun exercice en mémoire." : plural(PASTED.length, "exercice en mémoire.", "exercices en mémoire.");
 }
 function minePairs(){
-  var period = $("anaPeriod").value, recs = HIST.filter(function(r){ return r.src === "app" && r.pairs && r.pairs.length; });
+  var period = $("anaPeriod").value, recs = HIST.filter(function(r){ return r.src === "app" && r.mode !== "keyer" && r.pairs && r.pairs.length; });
   if(period === "last") recs = recs.slice(-1);
   else if(period !== "all"){ var lim = dayKey(addDays(new Date(), -(Number(period)-1))); recs = recs.filter(function(r){ return r.time.slice(0,10) >= lim; }); }
   var pairs = []; recs.forEach(function(r){ pairs = pairs.concat(r.pairs); });
@@ -2443,7 +2708,7 @@ function renderAnaTable(list, tb){
     var conf = h("td", {class:"conf"});
     Object.keys(it.conf).sort(function(a,b){ return it.conf[b] - it.conf[a]; }).forEach(function(k, i){
       if(i) conf.appendChild(document.createTextNode(", "));
-      conf.appendChild(k === "∅" ? document.createTextNode("rien") : h("b", null, k));
+      conf.appendChild(k === "∅" ? document.createTextNode("rien") : k === UNKNOWN ? document.createTextNode("* (non reconnu)") : h("b", null, k));
       if(it.conf[k] > 1) conf.appendChild(document.createTextNode(" ×" + it.conf[k]));
     });
     tb.appendChild(h("tr", null,
@@ -2476,10 +2741,11 @@ function renderTrack(){
   ys.value = prevVal && +prevVal >= first && +prevVal <= cur ? prevVal : String(cur);
   renderHeat(st.days);
   setSeg($("rangeSeg"), "range", S.trackRange);
+  setSeg($("viewSeg"), "tview", S.trackView);
+  setSeg($("scopeSeg"), "scope", S.trackScope);
   renderCurves();
   renderLastTable();
   renderDay();
-  updateResume();
 }
 var MONTHS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 function renderHeat(days){
@@ -2522,7 +2788,7 @@ function renderDay(){
   var tb = h("tbody");
   recs.forEach(function(r){ tb.appendChild(sessionRow(r, false)); });
   box.appendChild(h("div", {class:"tbl-wrap"}, h("table", {class:"tbl"},
-    h("thead", null, h("tr", null, h("th", null, "Heure"), h("th", null, "Contenu"), h("th", {class:"num"}, "Vitesse"), h("th", {class:"num"}, "Précision"), h("th", null, "Source"), h("th", null, h("span", {class:"sr-only"}, "Action")))), tb)));
+    h("thead", null, h("tr", null, h("th", null, "Heure"), h("th", null, "Contenu"), h("th", {class:"num"}, "Vitesse"), h("th", {class:"num"}, "Précision"), h("th", null, "Erreurs principales"), h("th", null, "Source"), h("th", null, h("span", {class:"sr-only"}, "Action")))), tb)));
 }
 function sessionRow(r, withDate){
   var d = keyToDate(r.time.slice(0,10));
@@ -2532,6 +2798,7 @@ function sessionRow(r, withDate){
     h("td", null, recordLabel(r)),
     h("td", {class:"num"}, fmtNum(r.speed,0) + "/" + fmtNum(r.eff,0)),
     h("td", {class:"num"}, h("span", {class:"dot " + (r.acc >= S.threshold ? "pass" : "fail"), "aria-hidden":"true"}), fmtPct(r.acc)),
+    h("td", {class:"tops"}, topText(r, 3) || "–"),
     h("td", null, r.src === "app" ? "Application" : "LCWO"),
     h("td", {class:"num"}, delButton(r)));
 }
@@ -2554,7 +2821,7 @@ function delButton(r){
 }
 function renderLastTable(){
   var tb = $("lastTbody"); tb.textContent = "";
-  if(!HIST.length){ tb.appendChild(h("tr", null, h("td", {colspan:7, style:"color:var(--muted)"}, "Aucune séance. Validez une écoute ou importez votre historique LCWO."))); return; }
+  if(!HIST.length){ tb.appendChild(h("tr", null, h("td", {colspan:8, style:"color:var(--muted)"}, "Aucune séance. Validez une écoute ou importez votre historique LCWO."))); return; }
   HIST.slice(-150).reverse().forEach(function(r){ tb.appendChild(sessionRow(r, true)); });
 }
 /* Premier jour de chaque nouvelle leçon Koch (jalons) */
@@ -2579,7 +2846,7 @@ function renderCurves(){
     var k = r.time.slice(0,10); if(k < startK) return;
     var e = byDay[k] || (byDay[k] = {lesson:0, sum:0, n:0});
     if(r.mode === "koch") e.lesson = Math.max(e.lesson, r.lesson);
-    e.sum += r.acc; e.n++;
+    if(inScope(r)){ e.sum += r.acc; e.n++; }
   });
   var W = 1000, L = 40, R = 14, B = 26, pw = W-L-R;
   var xOf = function(k){ return L + (Math.round((keyToDate(k) - start)/864e5) + 0.5) * pw/nd; };
@@ -2596,9 +2863,13 @@ function renderCurves(){
     box.appendChild(svg); return {svg:svg, yy:yy, T:T, H:H};
   }
   var keys = Object.keys(byDay).sort();
+  var dayKeys = keys.filter(function(k){ return byDay[k].n > 0; });
+  $("lessonBox").hidden = S.trackView === "try";
+  if(S.trackView === "try"){ renderByTry(startK); return; }
+  $("accTitle").textContent = "Précision moyenne du jour" + (S.trackScope === "koch" ? ", écoutes Leçon Koch" : ", tous exercices");
 
   // Précision moyenne du jour : échelle du minimum à 100 %, avec les jalons de leçon
-  var avgs = keys.map(function(k){ return byDay[k].sum/byDay[k].n; });
+  var avgs = dayKeys.map(function(k){ return byDay[k].sum/byDay[k].n; });
   var minAvg = avgs.length ? Math.min.apply(null, avgs) : 0;
   var yMin = Math.min(90, Math.max(0, Math.floor((minAvg - 2)/10)*10));
   var range = 100 - yMin, step = range <= 20 ? 5 : range <= 50 ? 10 : 20, ticks = [];
@@ -2615,7 +2886,7 @@ function renderCurves(){
     if(x - lastLabel >= 30){ s("text", {class:"ms-label", x:x, y:f2.T - 10, "text-anchor":"middle"}, g).textContent = lbl; lastLabel = x; }
   });
   var bw = Math.max(2, Math.min(40, pw/nd - 2));
-  keys.forEach(function(k, i){
+  dayKeys.forEach(function(k, i){
     var avg = avgs[i];
     var b = s("rect", {class:"bar", x:xOf(k) - bw/2, y:f2.yy(avg), width:bw, height:Math.max(1, f2.yy(yMin) - f2.yy(avg)), rx: Math.min(3, bw/2)}, f2.svg);
     s("title", {}, b).textContent = fmtDateShort(keyToDate(k)) + NB + ": " + fmtPct(avg) + " (" + plural(byDay[k].n, "séance", "séances") + ")";
@@ -2624,8 +2895,8 @@ function renderCurves(){
     s("line", {class:"thr", x1:L, x2:W-R, y1:f2.yy(S.threshold), y2:f2.yy(S.threshold)}, f2.svg);
     s("text", {x:W-R, y:f2.yy(S.threshold)-4, "text-anchor":"end"}, f2.svg).textContent = "seuil " + S.threshold + NB + "%";
   }
-  if(!keys.length) s("text", {x:W/2, y:130, "text-anchor":"middle"}, f2.svg).textContent = "Aucune séance sur la période.";
-  $("accNote").textContent = keys.length ? "Échelle de " + yMin + NB + "% à 100" + NB + "%, à partir de la journée la plus basse de la période (" + fmtPct(minAvg) + "). " +
+  if(!dayKeys.length) s("text", {x:W/2, y:130, "text-anchor":"middle"}, f2.svg).textContent = (S.trackScope === "koch" ? "Aucune écoute Leçon Koch sur la période." : "Aucune séance sur la période.");
+  $("accNote").textContent = dayKeys.length ? "Échelle de " + yMin + NB + "% à 100" + NB + "%, à partir de la journée la plus basse de la période (" + fmtPct(minAvg) + "). " +
     (ms.length ? "Les traits verticaux marquent le premier jour de chaque nouvelle leçon Koch (" + plural(ms.length, "passage", "passages") + " sur la période)." : "Aucun passage de leçon sur la période.") : "";
 
   // Leçon Koch la plus haute du jour
@@ -2637,14 +2908,87 @@ function renderCurves(){
     lk.forEach(function(k){ var c = s("circle", {class:"pt", cx:xOf(k), cy:f1.yy(byDay[k].lesson), r:3}, f1.svg); s("title", {}, c).textContent = fmtDateShort(keyToDate(k)) + NB + ": leçon " + byDay[k].lesson; });
   } else s("text", {x:W/2, y:100, "text-anchor":"middle"}, f1.svg).textContent = "Aucune séance Koch sur la période.";
 }
-function resumeLesson(){
-  for(var i=HIST.length-1;i>=0;i--){ var r = HIST[i]; if(r.mode === "koch") return r.acc >= S.threshold ? Math.min(MAX_LESSON, r.lesson + 1) : r.lesson; }
-  return null;
+/* Exercices pris en compte dans la progression : tous, ou les écoutes Leçon Koch seulement */
+function inScope(r){ return S.trackScope !== "koch" || r.mode === "koch"; }
+/* Courbe lisse passant par tous les points sans dépasser leurs valeurs (interpolation cubique monotone) */
+function smoothPath(P){
+  var n = P.length; if(!n) return "";
+  if(n === 1) return "M" + P[0][0] + "," + P[0][1];
+  var d = [], m = [], i;
+  for(i=0;i<n-1;i++) d.push((P[i+1][1]-P[i][1]) / ((P[i+1][0]-P[i][0]) || 1));
+  m[0] = d[0]; m[n-1] = d[n-2];
+  for(i=1;i<n-1;i++) m[i] = d[i-1]*d[i] <= 0 ? 0 : (d[i-1] + d[i]) / 2;
+  for(i=0;i<n-1;i++){
+    if(d[i] === 0){ m[i] = 0; m[i+1] = 0; continue; }
+    var a = m[i]/d[i], b = m[i+1]/d[i], s = a*a + b*b;
+    if(s > 9){ var t = 3/Math.sqrt(s); m[i] = t*a*d[i]; m[i+1] = t*b*d[i]; }
+  }
+  var f = function(v){ return Math.round(v*10)/10; }, out = "M" + f(P[0][0]) + "," + f(P[0][1]);
+  for(i=0;i<n-1;i++){
+    var h3 = (P[i+1][0]-P[i][0]) / 3;
+    out += "C" + f(P[i][0]+h3) + "," + f(P[i][1]+m[i]*h3) + " " + f(P[i+1][0]-h3) + "," + f(P[i+1][1]-m[i+1]*h3) + " " + f(P[i+1][0]) + "," + f(P[i+1][1]);
+  }
+  return out;
 }
-function updateResume(){
-  var n = resumeLesson(), b = $("resumeBtn");
-  b.hidden = !n || (S.mode === "koch" && S.lesson === n);
-  if(n) b.textContent = "Reprendre à la leçon " + n;
+/* Essai par essai : chaque séance de la période est un point de la courbe, dans l’ordre chronologique */
+function renderByTry(startK){
+  var koch = S.trackScope === "koch";
+  $("accTitle").textContent = "Précision de chaque essai" + (koch ? ", écoutes Leçon Koch" : ", tous exercices");
+  var recs = HIST.filter(function(r){ return r.time.slice(0,10) >= startK && inScope(r); }).slice()
+    .sort(function(a,b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+  var vals = recs.map(function(r){ return r.acc; }), n = vals.length;
+  var minV = n ? Math.min.apply(null, vals) : 0;
+  var yMin = Math.min(90, Math.max(0, Math.floor((minV - 2)/10)*10));
+  var range = 100 - yMin, step = range <= 20 ? 5 : range <= 50 ? 10 : 20, ticks = [];
+  for(var v = yMin; v <= 100; v += step) ticks.push(v);
+  var W = 1000, L = 40, R = 14, B = 26, H = 260, T = 30, pw = W-L-R, ph = H-T-B;
+  var yy = function(v){ return T + ph*(1 - (v-yMin)/(100-yMin)); };
+  var xOf = function(i){ return n > 1 ? L + 8 + i * (pw - 16)/(n-1) : L + pw/2; };
+  var box = $("chAcc"); box.textContent = "";
+  var svg = s("svg", {class:"chart", viewBox:"0 0 "+W+" "+H, role:"img", "aria-label":"Précision de chaque essai, " + n + " essais, de " + yMin + " à 100 %"});
+  ticks.forEach(function(v){ s("line", {class:"gl", x1:L, x2:W-R, y1:yy(v), y2:yy(v)}, svg); s("text", {x:L-6, y:yy(v)+4, "text-anchor":"end"}, svg).textContent = v; });
+  // Repères de date sous l’axe : premier essai, milieu, dernier
+  if(n){
+    var idx = n > 2 ? [0, Math.floor((n-1)/2), n-1] : n === 2 ? [0, 1] : [0];
+    idx.forEach(function(i, j){
+      s("text", {x:xOf(i), y:H-8, "text-anchor": idx.length === 1 ? "middle" : j === 0 ? "start" : j === idx.length-1 ? "end" : "middle"}, svg).textContent = fmtDateShort(keyToDate(recs[i].time.slice(0,10)));
+    });
+  }
+  // Passages de leçon Koch : trait vertical au premier essai de chaque nouvelle leçon
+  var maxL = 0, lastLabel = -1e9, nMs = 0;
+  HIST.forEach(function(r){ if(r.mode === "koch" && r.time.slice(0,10) < startK) maxL = Math.max(maxL, r.lesson || 0); });
+  recs.forEach(function(r, i){
+    if(r.mode !== "koch" || !(r.lesson > maxL)) return;
+    var first = maxL === 0 && i === 0; maxL = r.lesson; nMs++;
+    var x = xOf(i), g = s("g", {}, svg);
+    s("line", {class:"ms", x1:x, x2:x, y1:T - 4, y2:yy(yMin)}, g);
+    s("title", {}, g).textContent = fmtDateShort(keyToDate(r.time.slice(0,10))) + NB + ": " + (first ? "leçon " + r.lesson : "passage à la leçon " + r.lesson);
+    if(x - lastLabel >= 30){ s("text", {class:"ms-label", x:x, y:T - 10, "text-anchor":"middle"}, g).textContent = "L" + r.lesson; lastLabel = x; }
+  });
+  if(S.threshold >= yMin){
+    s("line", {class:"thr", x1:L, x2:W-R, y1:yy(S.threshold), y2:yy(S.threshold)}, svg);
+    s("text", {x:W-R, y:yy(S.threshold)-4, "text-anchor":"end"}, svg).textContent = "seuil " + S.threshold + NB + "%";
+  }
+  if(n){
+    var P = vals.map(function(v, i){ return [xOf(i), yy(v)]; });
+    var path = smoothPath(P);
+    if(n > 1) s("path", {class:"smooth-area", d: path + "L" + P[n-1][0] + "," + yy(yMin) + "L" + P[0][0] + "," + yy(yMin) + "Z"}, svg);
+    s("path", {class:"smooth", d: n > 1 ? path : "M" + (P[0][0]-6) + "," + P[0][1] + "h12"}, svg);
+    // Zones de survol invisibles : le détail de chaque essai s’affiche au survol, sans dessiner de point
+    var wHit = n > 1 ? (pw - 16)/(n-1) : 40;
+    recs.forEach(function(r, i){
+      var hit = s("rect", {class:"hit", x:xOf(i) - wHit/2, y:T, width:wHit, height:ph}, svg);
+      s("title", {}, hit).textContent = "Essai " + (i+1) + ", " + fmtDateShort(keyToDate(r.time.slice(0,10))) + " " + r.time.slice(11,16) + NB + ": " + fmtPct(r.acc) + " (" + recordLabel(r) + ")";
+    });
+  } else s("text", {x:W/2, y:130, "text-anchor":"middle"}, svg).textContent = koch ? "Aucune écoute Leçon Koch sur la période." : "Aucune séance sur la période.";
+  box.appendChild(svg);
+  var above = vals.filter(function(v){ return v >= S.threshold; }).length;
+  $("accNote").textContent = n ? plural(n, "essai", "essais") + " sur la période, dans l’ordre chronologique" + (koch ? " (écoutes Leçon Koch uniquement)" : " (tous exercices)") + NB + ": " +
+    above + " au seuil de " + S.threshold + NB + "% ou plus. Survolez la courbe pour voir le détail d’un essai." + (nMs ? " Les traits verticaux marquent le premier essai de chaque nouvelle leçon Koch." : "") : "";
+}
+function resumeLesson(){
+  for(var i=HIST.length-1;i>=0;i--){ var r = HIST[i]; if(r.mode === "koch") return kochTrend(r.lesson).ok ? Math.min(MAX_LESSON, r.lesson + 1) : r.lesson; }
+  return null;
 }
 
 /* ================= Import / export ================= */
@@ -2663,25 +3007,325 @@ function recordsFromArray(arr){
     if(!r || typeof r !== "object" || Array.isArray(r)){ bad++; return; }
     var c = cleanRecord({nr:r.NR != null ? r.NR : r.nr, lesson:r.lesson, speed:r.speed, eff:r.eff,
       accuracy:r.accuracy != null ? r.accuracy : r.acc, time:r.time, mode:r.mode, label:r.label,
-      src: r.source === "app" || r.src === "app" ? "app" : "lcwo", pairs:r.pairs, id:r.id});
+      src: r.source === "app" || r.src === "app" ? "app" : "lcwo", pairs: Array.isArray(r.pairs) ? r.pairs : (r.sent || r.errors) ? expandPairs(r.sent, r.errors, r.groups) : undefined, info:r.info, id:r.id});
     if(c) ok.push(c); else bad++;
   });
   return {ok:ok, bad:bad};
 }
+/* Schéma 3 : séances LCWO en tableau {cols, rows} ; l’identifiant est reconstruit à partir du NR */
+function lcwoRows(b){
+  if(!b || typeof b !== "object" || !Array.isArray(b.cols) || !Array.isArray(b.rows)) return [];
+  var cols = b.cols.slice(0, 20).map(String);
+  return b.rows.slice(0, 50000).filter(Array.isArray).map(function(row){
+    var o = {source:"lcwo", mode:"koch"};
+    cols.forEach(function(c, i){ if(["NR","lesson","speed","eff","accuracy","time"].indexOf(c) >= 0) o[c] = row[i]; });
+    return o;
+  });
+}
+function backupRecords(data){
+  if(Array.isArray(data)) return data;
+  if(!data || typeof data !== "object") return null;
+  var h = Array.isArray(data.history) ? data.history : [], l = lcwoRows(data.lcwo);
+  return Array.isArray(data.history) || l.length ? h.concat(l) : null;
+}
 function importHistory(data){
-  if(data && typeof data === "object" && !Array.isArray(data) && Array.isArray(data.history)) data = data.history;
+  data = backupRecords(data);
   if(!Array.isArray(data)) return "Format non reconnu : le fichier doit contenir une liste de séances.";
   var rr = recordsFromArray(data), m = mergeRecords(rr.ok);
   return plural(m.added, "séance importée", "séances importées") + ", " + plural(m.dup, "doublon ignoré", "doublons ignorés") + (rr.bad ? ", " + plural(rr.bad, "ligne invalide écartée", "lignes invalides écartées") : "") + ".";
 }
-function exportHistoryData(){
-  return HIST.map(function(r){
+/* Fichier d’export (schéma 3) : séances Tympan détaillées dans « history », séances LCWO simples en tableau dans « lcwo ».
+   since (AAAA-MM-JJ) limite l’export aux séances de ce jour et des suivants. */
+function lcwoPlain(r){ return r.src === "lcwo" && r.nr && r.mode === "koch" && !r.label && !r.info && !(r.pairs && r.pairs.length); }
+function exportBlocks(since){
+  var recs = since ? HIST.filter(function(r){ return r.time.slice(0,10) >= since; }) : HIST;
+  var rows = recs.filter(lcwoPlain).map(function(r){ return [r.nr, r.lesson, r.speed, r.eff, r.acc, r.time]; });
+  var out = {history: exportHistoryData(recs.filter(function(r){ return !lcwoPlain(r); }))};
+  if(rows.length) out.lcwo = {cols:["NR","lesson","speed","eff","accuracy","time"], rows:rows};
+  return out;
+}
+function exportFile(kind, since){
+  var b = exportBlocks(since), d = {app:APP_NAME, version:APP_VERSION, schema:SCHEMA, exported:stamp(new Date())};
+  if(since){ d.partial = true; d.since = since; }
+  if(kind === "all"){ d.station = STATION; d.settings = S; d.pasted = PASTED; }
+  else if(kind === "part") d.settings = S;
+  d.history = b.history; if(b.lcwo) d.lcwo = b.lcwo;
+  return JSON.stringify(d);
+}
+function markSync(){ sset(K.lastSync, stamp(new Date())); writeSync(); }
+function writeSync(){
+  var ls = sget(K.lastSync, null), inp = $("expSince");
+  var d = typeof ls === "string" && /^\d{4}-\d{2}-\d{2}/.test(ls) ? ls.slice(0,10) : null;
+  if(inp && !inp.value) inp.value = d || (HIST.length ? HIST[0].time.slice(0,10) : dayKey(new Date()));
+  if($("syncInfo")) $("syncInfo").textContent = d ? "Dernier export ou import de sauvegarde" + NB + ": " + keyToDate(d).toLocaleDateString("fr-FR") + " à " + ls.slice(11,16) + "." : "Aucun export ni import de sauvegarde enregistré dans ce navigateur.";
+}
+function exportHistoryData(recs){
+  return (recs || HIST).map(function(r){
     var o = {}; if(r.nr) o.NR = r.nr;
     o.lesson = r.lesson; o.speed = r.speed; o.eff = r.eff; o.accuracy = r.acc; o.time = r.time;
-    o.mode = r.mode; o.source = r.src; if(r.label) o.label = r.label; if(r.pairs) o.pairs = r.pairs; o.id = r.id;
+    o.mode = r.mode; o.source = r.src; if(r.label) o.label = r.label;
+    if(r.info){ var inf = {}; Object.keys(r.info).forEach(function(k){ if(k !== "top") inf[k] = r.info[k]; }); if(Object.keys(inf).length) o.info = inf; }
+    if(r.pairs && r.pairs.length){ var c = compactPairs(r.pairs); o.groups = r.pairs.length; o.sent = c.sent; if(c.errors.length) o.errors = c.errors; }
+    o.id = r.id;
     return o;
   });
 }
+/* Export compact : au lieu de tous les groupes émis et copiés, le nombre de fois où chaque caractère a été émis
+   (« sent »), le nombre de groupes (« groups ») et seulement les groupes faux (« errors », [émis, copié]).
+   Les statistiques se recalculent à l’import. */
+function compactPairs(pairs){
+  var sent = {}, errors = [];
+  pairs.forEach(function(p){
+    p[0].split("").forEach(function(c){ sent[c] = (sent[c] || 0) + 1; });
+    if(p[0] !== p[1]) errors.push(p);
+  });
+  return {sent:sent, errors:errors};
+}
+function expandPairs(sent, errors, groups){
+  var pairs = [], used = {};
+  (Array.isArray(errors) ? errors : []).slice(0, 1500).forEach(function(p){
+    if(!Array.isArray(p) || p.length !== 2) return;
+    var a = String(p[0] == null ? "" : p[0]), b = String(p[1] == null ? "" : p[1]);
+    pairs.push([a, b]); a.split("").forEach(function(c){ used[c] = (used[c] || 0) + 1; });
+  });
+  var rest = "";
+  if(sent && typeof sent === "object" && !Array.isArray(sent)){
+    Object.keys(sent).slice(0, 80).forEach(function(c){
+      var k = Math.min(20000, Math.max(0, Math.round(Number(sent[c]) || 0) - (used[c] || 0)));
+      if(c.length === 1 && isCopyChar(c) && k) rest += c.repeat(k);
+    });
+  }
+  // Caractères justes répartis sur autant de groupes qu’à l’origine
+  var m = Math.round(Number(groups) || 0) - pairs.length;
+  if(!(m > 0)) m = Math.ceil(rest.length / 10);
+  m = Math.min(m, rest.length, 1500 - pairs.length);
+  for(var i = 0, pos = 0; i < m; i++){ var len = Math.round((rest.length - pos) / (m - i)); pairs.push([rest.substr(pos, len), rest.substr(pos, len)]); pos += len; }
+  return pairs;
+}
+/* ================= Copier pour une IA ================= */
+var AI_PROMPT = [
+"Tu es un instructeur expérimenté en télégraphie (code Morse) et en pédagogie. Voici l’export de mes données d’entraînement, issues de Tympan, une application d’apprentissage du Morse à l’oreille par la méthode Koch. Les données sont au format JSON, après cette consigne.",
+"",
+"1. Analyse ma progression : rythme et régularité des séances, leçons franchies, leçons où je stagne, évolution de la précision et des vitesses.",
+"2. Repère mes erreurs récurrentes : caractères les plus souvent manqués, confusions fréquentes (par exemple S et H, U et V), et dis si elles persistent, apparaissent ou diminuent avec le temps.",
+"3. Dis-moi comment adapter mon apprentissage : faut-il avancer, consolider ou revenir en arrière ; quelles vitesses régler (vitesse caractère et vitesse réelle, espacement Farnsworth) ; quels exercices de Tympan privilégier et à quelle fréquence.",
+"4. Propose un plan concret pour les deux prochaines semaines.",
+"",
+"Appuie-toi uniquement sur les données. Si une information manque pour conclure, dis-le plutôt que de supposer. Réponds en français, de façon structurée et concrète.",
+"N’écris jamais le code Morse sous forme de points et de traits. Décris les différences entre caractères en mots (un élément de plus, plus long, commence par un son long…).",
+"Pour décider s’il faut avancer, appuie-toi sur la stabilité (suite de séances au seuil, précision sur les 300 derniers caractères) plutôt que sur la meilleure séance.",
+"",
+"Repères pour lire les données :",
+"- Méthode Koch : on apprend les caractères un par un, dans l’ordre de « ordre_koch » ; la leçon N contient les N+1 premiers caractères. Tympan propose de passer à la leçon suivante quand la moyenne des 3 dernières séances Leçon Koch de la leçon atteint le seuil de passage (souvent 90 %).",
+"- « precision » = 100 − taux d’erreur. Le taux d’erreur est la distance de Levenshtein entre tout le texte émis et toute la copie, divisée par le nombre de caractères émis.",
+"- « vitesse_caractere » et « vitesse_reelle » sont en mots par minute (mpm) ; une vitesse réelle plus basse signifie des silences allongés (Farnsworth).",
+"- « statistiques_par_caractere » sépare « ecoutes_koch » (séances Leçon Koch, y compris « Chaque caractère deux fois ») et « exercices_cibles » (Tac au tac, y compris sur les caractères manqués d’une écoute, écoutes ciblées, et anciens exercices Confusions et Caractères choisis). « pris_pour » donne les caractères tapés à la place et le nombre de fois (« ∅ » = rien tapé, « * » = caractère non reconnu).",
+"- Les exercices ciblés font volontairement revenir les caractères difficiles : leurs taux d’échec sont plus élevés que dans les écoutes Koch. Juge la progression réelle d’abord sur le bloc ecoutes_koch.",
+"- La précision Tac au tac compte les bonnes réponses du premier coup sur des caractères isolés : elle n’est pas comparable à celle des écoutes en groupes.",
+"- Dans chaque séance, erreurs_principales ne liste que les 5 caractères les plus manqués, pas toutes les erreurs. Chaque entrée vaut [caractère, erreurs, fois émis, caractères tapés à la place].",
+"- Les séances LCWO sont résumées par jour et ne contiennent pas le détail des erreurs.",
+"- « lcwo_par_jour » est un tableau : « colonnes » donne le nom de chaque valeur, puis chaque élément de « lignes » est un jour (vitesses : les plus fréquentes du jour).",
+"- Exercices de Tympan : Leçon Koch (tirage aléatoire ou derniers caractères plus fréquents), Chaque caractère deux fois, Indicatifs (avec /P, /M, /MM et stations en séjour dans un autre pays CEPT, comme ON/F4ABC/P), Texte en clair, Écoute SWL (relevé d’un QSO), Révision (écoute d’un caractère répété), Tac au tac (un caractère joué, réponse immédiate au clavier, sur toute la leçon ou une sélection de ses caractères ; anciennement « Morse machine » ; après une écoute, il peut porter sur les caractères manqués), Manipulateur (émission, encore expérimental).",
+"",
+"- Les résultats détaillés (un exercice, ou les séances d’un jour) donnent chaque séance avec ses éléments (groupes, indicatifs, mots, champs ou caractères selon l’exercice) : un élément juste est une simple chaîne, un élément faux est un couple [émis, copié]. « fautes » liste chaque écart, avec le numéro de l’élément ; ∅ signifie que rien n’a été copié. « a_revoir » vaut [caractère, erreurs, fois émis, caractères tapés à la place].",
+"",
+"Les données suivent ce message, au format JSON (export complet de Tympan ou résultats détaillés)."
+].join("\n");
+var MODE_FR = {koch:"Leçon Koch", twice:"Chaque caractère deux fois", custom:"Caractères choisis (ancien exercice)", call:"Indicatifs", text:"Texte en clair", swl:"Écoute SWL", conf:"Confusions (ancien exercice)", machine:"Tac au tac", keyer:"Manipulateur", review:"Révision"};
+var AI_TARGETED = ["machine","conf","custom"];   /* exercices ciblés ; « custom » couvre aussi les écoutes ciblées et les caractères manqués */
+function aiDetailed(r){ return r.src === "app" && r.pairs && r.pairs.length && (r.mode === "koch" || AI_TARGETED.indexOf(r.mode) >= 0); }
+function aiCharStats(recs){
+  var pairs = [];
+  recs.forEach(function(r){ pairs = pairs.concat(r.pairs); });
+  if(!pairs.length) return null;
+  var an = analyze(pairs);
+  return {seances:recs.length, caracteres_emis:an.totalSent, erreurs:an.total, caracteres_ajoutes_en_trop:an.insertions,
+    caracteres_prioritaires_80_pourcent:an.vital.join(""),
+    par_caractere: an.list.slice(0, 15).map(function(it){
+      var conf = {};
+      Object.keys(it.conf).sort(function(a, b){ return it.conf[b] - it.conf[a]; }).slice(0, 4).forEach(function(k){ conf[k] = it.conf[k]; });
+      return {caractere:it.c, erreurs:it.err, emis:it.occ, taux_echec:Math.round(it.rate*1000)/10, pris_pour:conf};
+    })};
+}
+function aiPeriod(recs){
+  return {depuis: recs.length ? recs[0].time.slice(0,10) : null,
+    ecoutes_koch: aiCharStats(recs.filter(function(r){ return r.mode === "koch"; })),
+    exercices_cibles: aiCharStats(recs.filter(function(r){ return AI_TARGETED.indexOf(r.mode) >= 0; }))};
+}
+function aiSession(r){
+  var o = {date:r.time.slice(0,16), exercice:MODE_FR[r.mode] || r.mode};
+  if(r.label && r.label !== "Leçon " + r.lesson) o.intitule = r.label;
+  if(r.lesson != null) o.lecon = r.lesson;
+  o.vitesse_caractere = r.speed; o.vitesse_reelle = r.eff; o.precision = r.acc;
+  var i = r.info || {};
+  if(i.pool && !(r.mode === "koch" && r.lesson != null && i.pool === lessonChars(r.lesson).join(""))) o.caracteres_joues = i.pool;
+  if(i.src) o.choix_caracteres = i.src === "pick" ? "caractères choisis" : "toute la leçon";
+  if(i.draw === "recent") o.tirage = "derniers caractères plus fréquents";
+  if(i.glen != null && i.glen !== 5) o.taille_groupes = i.glen;
+  if(i.minutes != null) o.duree_min = i.minutes;
+  if(i.n != null) o.elements = i.n;
+  if(i.ok != null) o.justes = i.ok;
+  if(i.err != null) o.erreurs = i.err;
+  if(i.shown) o.caracteres_affiches = i.shown;
+  if(i.noise) o.bruit = true;
+  if(i.qsb) o.qsb = true;
+  var top = i.top || (r.pairs ? topErrors(r.pairs) : null);
+  if(top && top.length) o.erreurs_principales = top;
+  return o;
+}
+/* Séances LCWO : un résumé par jour */
+function aiLcwoDays(recs){
+  var days = {}, order = [];
+  recs.forEach(function(r){
+    var k = r.time.slice(0,10), d = days[k];
+    if(!d){ d = days[k] = {lecons:{}, n:0, sum:0, max:0, sp:{}}; order.push(k); }
+    d.lecons[r.lesson] = 1; d.n++; d.sum += r.acc; d.max = Math.max(d.max, r.acc);
+    var sp = r.speed + "/" + r.eff; d.sp[sp] = (d.sp[sp] || 0) + 1;
+  });
+  return {colonnes:["date","lecons","seances","precision_moyenne","precision_max","vitesse_caractere","vitesse_reelle"],
+    lignes: order.map(function(k){
+      var d = days[k], sp = Object.keys(d.sp).sort(function(a, b){ return d.sp[b] - d.sp[a]; })[0].split("/");
+      return [k, Object.keys(d.lecons).map(Number).sort(function(a, b){ return a - b; }), d.n,
+        Math.round(d.sum / d.n * 10) / 10, d.max, Number(sp[0]), Number(sp[1])];
+    })};
+}
+/* Séances LCWO identiques (même date, leçon, vitesses et précision) : signalées, jamais supprimées */
+function aiDuplicates(recs){
+  var seen = {}, dup = 0;
+  recs.forEach(function(r){ var k = [r.time, r.lesson, r.speed, r.eff, r.acc].join("|"); if(seen[k]) dup++; else seen[k] = 1; });
+  return dup;
+}
+/* Stabilité d’une leçon : précision sur les 300 derniers caractères (Tympan) et suites de séances au-dessus du seuil */
+function aiStability(recs){
+  var best = 0, run = 0;
+  recs.forEach(function(r){ run = r.acc >= S.threshold ? run + 1 : 0; best = Math.max(best, run); });
+  var cur = 0;
+  for(var i = recs.length - 1; i >= 0 && recs[i].acc >= S.threshold; i -= 1) cur += 1;
+  var sent = 0, err = 0;
+  for(i = recs.length - 1; i >= 0 && sent < 300; i -= 1){
+    var r = recs[i]; if(r.src !== "app" || !r.pairs) continue;
+    for(var j = r.pairs.length - 1; j >= 0 && sent < 300; j -= 1){ sent += r.pairs[j][0].length; err += lev(r.pairs[j][0], r.pairs[j][1]); }
+  }
+  return {p300: sent ? Math.max(0, Math.round((sent - err) / sent * 1000) / 10) : null, best:best, cur:cur};
+}
+function aiPayload(){
+  var now = new Date(), st = streaks(), lim30 = dayKey(addDays(now, -29));
+  var app = HIST.filter(function(r){ return r.src === "app"; }), lcwo = HIST.filter(function(r){ return r.src !== "app"; });
+  var byLesson = {};
+  HIST.forEach(function(r){ if(r.mode === "koch") (byLesson[r.lesson] = byLesson[r.lesson] || []).push(r); });
+  var lessons = Object.keys(byLesson).map(Number).sort(function(a, b){ return a - b; }).map(function(k){
+    var recs = byLesson[k], sum = 0, best = 0, above = 0;
+    recs.forEach(function(r){ sum += r.acc; best = Math.max(best, r.acc); if(r.acc >= S.threshold) above++; });
+    var stab = aiStability(recs);
+    return {lecon:k, premiere_seance:recs[0].time.slice(0,10), derniere_seance:recs[recs.length-1].time.slice(0,10), seances:recs.length,
+      precision_moyenne:Math.round(sum / recs.length * 10) / 10, meilleure:best, au_dessus_du_seuil:above,
+      precision_300_derniers_caracteres:stab.p300, plus_longue_suite_au_dessus_du_seuil:stab.best, suite_en_cours_au_dessus_du_seuil:stab.cur};
+  });
+  var byMode = {};
+  HIST.forEach(function(r){ var m = MODE_FR[r.mode] || r.mode, e = byMode[m] || (byMode[m] = {seances:0, somme:0}); e.seances++; e.somme += r.acc; });
+  Object.keys(byMode).forEach(function(m){ byMode[m].precision_moyenne = Math.round(byMode[m].somme / byMode[m].seances * 10) / 10; delete byMode[m].somme; });
+  var det = app.filter(aiDetailed), det30 = det.filter(function(r){ return r.time.slice(0,10) >= lim30; });
+  var stats = {seances_detaillees: aiPeriod(det)};
+  if(det30.length && det30.length < det.length) stats["30_derniers_jours"] = aiPeriod(det30);
+  return {
+    application: APP_NAME + " " + APP_VERSION,
+    genere_le: stamp(now),
+    ordre_koch: KOCH.join(""),
+    reglages_actuels: {lecon:S.lesson, caracteres_de_la_lecon:lessonChars(S.lesson).join(""), vitesse_caractere:S.cwpm, vitesse_reelle:S.ewpm,
+      tonalite_hz:S.freq, volume:S.volume, seuil_de_passage:S.threshold, taille_groupes:S.glen, duree_ecoute_min:S.minutes,
+      tirage_koch: S.draw === "recent" ? "derniers caractères plus fréquents (×2,5, ×1,7, ×1,3)" : "aléatoire",
+      bruit:S.noise, qsb:S.qsb},
+    resume: {seances:HIST.length, seances_tympan:app.length, seances_lcwo:lcwo.length, doublons_possibles:aiDuplicates(lcwo), jours_d_entrainement:st.nDays,
+      premiere_seance: HIST.length ? HIST[0].time.slice(0,10) : null, derniere_seance: HIST.length ? HIST[HIST.length-1].time.slice(0,10) : null,
+      serie_en_cours_jours:st.current, plus_longue_serie_jours:st.longest, lecon_a_travailler:resumeLesson(), par_exercice:byMode},
+    progression_par_lecon: lessons,
+    statistiques_par_caractere: stats,
+    seances_tympan: app.map(aiSession),
+    lcwo_par_jour: aiLcwoDays(lcwo)
+  };
+}
+function aiText(){ return AI_PROMPT + "\n" + JSON.stringify(aiPayload()) + "\n"; }
+
+/* ================= Résultats détaillés au format texte JSON ================= */
+var RES_UNIT = {koch:"groupes", twice:"groupes", custom:"groupes", conf:"groupes", call:"indicatifs", text:"mots", swl:"champs", machine:"caracteres", keyer:"caracteres"};
+/* Écarts d’un couple [émis, copié] : suites de caractères consécutifs qui diffèrent */
+function faultRuns(a, b){
+  var ops = alignChars(a, b).ops, out = [], cur = null;
+  ops.forEach(function(op){
+    if(op.t === "ok"){ if(cur){ out.push(cur); cur = null; } return; }
+    if(!cur) cur = {emis:"", copie:""};
+    cur.emis += op.s || ""; cur.copie += op.r || "";
+  });
+  if(cur) out.push(cur);
+  return out.map(function(f){ return {emis: f.emis || "∅", copie: f.copie || "∅"}; });
+}
+function sessionObj(r, swlRows){
+  var o = {exercice: MODE_FR[r.mode] || r.mode}, lbl = recordLabel(r);
+  if(lbl && lbl !== o.exercice) o.libelle = lbl;
+  o.date = r.time; if(r.src === "lcwo") o.source = "LCWO";
+  if(r.lesson) o.lecon = r.lesson;
+  o.vitesse_caractere = r.speed; o.vitesse_reelle = r.eff; o.precision = r.acc;
+  var inf = r.info || {};
+  if(inf.pool) o.caracteres_de_l_exercice = inf.pool;
+  if(inf.noise) o.bruit = inf.noise; if(inf.qsb) o.qsb = inf.qsb;
+  if(r.mode === "machine" && inf.n){ o.reponses = inf.n; o.justes_du_premier_coup = inf.ok; if(inf.shown) o.caracteres_affiches = inf.shown; }
+  if(swlRows && swlRows.length){
+    o.champs = swlRows.map(function(x){ var c = {station: x.st === 2 || x.st === "b" ? "B" : "A", champ:x.label, attendu:x.exp, copie:x.got || "∅", resultat: x.res === "ok" ? "juste" : x.res === "skip" ? "non rempli" : "faux"}; return c; });
+  } else if(r.pairs && r.pairs.length){
+    var unit = RES_UNIT[r.mode] || "elements", fautes = [], justes = 0;
+    o[unit] = r.pairs.map(function(p, i){
+      if(p[0] && p[0] === p[1]){ justes++; return p[0]; }
+      faultRuns(p[0], p[1]).forEach(function(f){ f.n = i + 1; fautes.push(f); });
+      return [p[0] || "∅", p[1] || "∅"];
+    });
+    o["nombre_" + unit] = r.pairs.length; o[unit + "_justes"] = justes;
+    o.fautes = fautes.map(function(f){ return {n:f.n, emis:f.emis, copie:f.copie}; });
+    var top = topErrors(r.pairs); if(top.length) o.a_revoir = top;
+  }
+  return o;
+}
+function resultsDoc(sessions, extra){
+  var d = {app:APP_NAME, version:APP_VERSION, format:"Résultats détaillés : élément juste = chaîne ; élément faux = [émis, copié] ; ∅ = rien copié ; a_revoir = [caractère, erreurs, fois émis, tapés à la place]."};
+  Object.keys(extra || {}).forEach(function(k){ d[k] = extra[k]; });
+  if(sessions.length === 1 && !(extra && extra.date)) d.seance = sessions[0]; else d.seances = sessions;
+  return JSON.stringify(d);
+}
+/* Après un exercice : la séance qui vient d’être corrigée */
+function lastResultText(){
+  if(!lastResult || !played) return "";
+  var rec = null;
+  for(var i = HIST.length - 1; i >= 0; i--){ if(HIST[i].id === played.recordId){ rec = HIST[i]; break; } }
+  if(!rec) rec = {mode:played.mode, lesson:played.lesson, speed:S.cwpm, eff:S.ewpm, acc:lastResult.acc, time:stamp(new Date()), src:"app", label:played.label, pairs:lastResult.pairs, info:{}};
+  return resultsDoc([sessionObj(rec, lastResult.swl ? lastResult.swl.rows : null)]);
+}
+function dayResultsText(){
+  var today = dayKey(new Date());
+  var recs = HIST.filter(function(r){ return r.time.slice(0,10) === today; });
+  if(!recs.length) return "";
+  return resultsDoc(recs.map(function(r){ return sessionObj(r); }), {date:today, nombre_de_seances:recs.length});
+}
+/* Copie avec repli : si le presse-papiers est refusé, le texte est affiché et sélectionné */
+function copyOut(text, msgEl, okMsg){
+  copyText(text).then(function(ok){
+    var ta = $("aiText");
+    if(ok){ ta.hidden = true; msgEl.textContent = okMsg + " (" + Math.max(1, Math.round(text.length / 1024)) + NB + "Ko)."; }
+    else if(msgEl === $("aiMsg")){ ta.value = text; ta.hidden = false; ta.focus(); ta.select(); msgEl.textContent = "Copie automatique impossible ici : le texte est sélectionné ci-dessous, copiez-le avec Ctrl + C."; }
+    else msgEl.textContent = "Copie automatique impossible dans ce navigateur.";
+  });
+}
+function copyText(text){
+  var fallback = function(){
+    var ta = h("textarea", {style:"position:fixed;top:0;left:0;opacity:0", readonly:true}); ta.value = text;
+    document.body.appendChild(ta); ta.select(); var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    ta.remove(); return ok;
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return fallback(); });
+  }
+  return Promise.resolve(fallback());
+}
+function isBackup(d){ return !!d && typeof d === "object" && !Array.isArray(d) && (d.app === APP_NAME || APP_OLD_NAMES.indexOf(d.app) >= 0); }
 function saveFile(name, text){
   var url = URL.createObjectURL(new Blob([text], {type:"application/json"}));
   var a = h("a", {href:url, download:name}); document.body.appendChild(a); a.click(); a.remove();
@@ -2689,18 +3333,32 @@ function saveFile(name, text){
 }
 function today8(){ return dayKey(new Date()); }
 
+/* ================= Thème ================= */
+/* Sans choix enregistré, Tympan suit le réglage clair ou sombre du système. */
+function curTheme(){ return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; }
+function setTheme(t, save){
+  document.documentElement.setAttribute("data-theme", t);
+  if(save) sset(K.theme, t);
+  var b = $("themeBtn"), lbl = t === "light" ? "Passer au thème sombre" : "Passer au thème clair";
+  if(b){ b.setAttribute("aria-label", lbl); b.title = lbl; }
+  var m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", t === "light" ? "#F1EBDD" : "#08151E");
+}
+function initTheme(){
+  var t = sget(K.theme, null);
+  if(t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  setTheme(t, false);
+}
+
 /* ================= Paramètres ================= */
 function writeParams(){
   $("pCall").value = STATION.call; $("pLoc").value = STATION.loc;
   $("pKeep").checked = S.keepAlive;
   $("pThr").value = S.threshold; $("pVol").value = S.volume; $("pVolOut").textContent = S.volume + NB + "%";
   $("verBadge").textContent = "v" + APP_VERSION;
-  $("verInfo").textContent = APP_NAME + ", version " + APP_VERSION + ". Format des données" + NB + ": " + SCHEMA + ". Les versions suivent la numérotation majeure.mineure.correctif. Logiciel libre publié sous licence GNU GPL version 3 ou ultérieure.";
-  var cl = $("changelog"); cl.textContent = "";
-  CHANGELOG.forEach(function(v){
-    var ul = h("ul"); v.items.forEach(function(it){ ul.appendChild(h("li", {text:it})); });
-    cl.appendChild(h("li", null, h("h4", null, "Version " + v.v, h("span", {text: keyToDate(v.d).toLocaleDateString("fr-FR")})), ul));
-  });
+  var kb = function(n){ return (n/1024).toLocaleString("fr-FR", {maximumFractionDigits: n < 10240 ? 1 : 0}) + NB + "Ko"; };
+  var tot = 0; Object.keys(K).forEach(function(k){ tot += storeSize(K[k]); });
+  $("storeSize").textContent = "Historique" + NB + ": " + plural(HIST.length, "séance", "séances") + ", " + kb(storeSize(K.history)) + " dans le stockage du navigateur (" + kb(tot) + " pour toutes les données de Tympan, sur une limite d’environ 5" + NB + "Mo).";
+  writeSync();
 }
 function armButton(btn, action){
   var label = btn.textContent, t = 0;
@@ -2711,7 +3369,7 @@ function armButton(btn, action){
 }
 
 /* ================= Navigation ================= */
-var VIEWS = ["accueil","entrainement","keyer","analyse","suivi","parametres"];
+var VIEWS = ["accueil","entrainement","keyer","analyse","suivi","parametres"]; // « entrainement » s’ouvre depuis une tuile de l’accueil
 var CUR_VIEW = null;
 function route(){
   var v = location.hash.slice(1); if(VIEWS.indexOf(v) < 0) v = "accueil";
@@ -2726,7 +3384,6 @@ function route(){
   if(v === "analyse") renderAnalysis();
   if(v === "suivi") renderTrack();
   if(v === "parametres") writeParams();
-  if(v === "entrainement") updateResume();
 }
 
 /* ================= Révision ================= */
@@ -2868,7 +3525,7 @@ function bindRev(){
   });
 }
 
-/* ================= Morse machine ================= */
+/* ================= Tac au tac (anciennement Morse machine) ================= */
 var MM = {open:false, chars:[], cur:null, first:true, busy:false, timer:0, back:null, stats:null, pairs:[]};
 function mmReset(){ MM.stats = {ok:0, err:0, shown:0, n:0}; MM.pairs = []; MM.found = {}; mmList(); }
 /* Liste des caractères de la leçon : point vert et nombre de réussites du premier coup. */
@@ -2908,20 +3565,57 @@ function mmStats(){
 function mmSetChar(txt, cls){ var e = $("mmChar"); e.textContent = txt; e.className = "rev-char mm-char" + (cls ? " " + cls : ""); }
 function mmMsg(txt, err){ var e = $("mmMsg"); e.textContent = txt; e.className = "mm-msg" + (err ? " err" : ""); }
 function mmNext(first){
-  var pool = MM.chars.length > 1 ? MM.chars.filter(function(c){ return c !== MM.cur; }) : MM.chars;
-  MM.cur = pool[rnd(pool.length)]; MM.first = true; MM.busy = false;
+  // Tirage uniforme : le même caractère peut revenir aussitôt
+  MM.cur = MM.chars[rnd(MM.chars.length)]; MM.first = true; MM.busy = false;
   mmSetChar("?"); mmMsg(first ? "Premier caractère dans 2" + NB + "secondes…" : "");
   clearTimeout(MM.timer);
   if(first){ mmPlay(LEAD); MM.timer = setTimeout(function(){ if($("mmMsg").textContent.indexOf("Premier") === 0) mmMsg(""); }, LEAD*1000); }
   else MM.timer = setTimeout(function(){ mmPlay(); }, 250);
   $("mmInput").focus();
 }
-function mmOpen(){
+/* Caractères joués : toute la leçon, ou seulement ceux cochés (toujours dans la leçon) */
+function mmPool(){
+  var L = lessonChars(S.lesson);
+  return S.mmSrc === "pick" ? L.filter(function(c){ return S.mmChars.indexOf(c) >= 0; }) : L;
+}
+function renderMM(){
+  if(!$("mmSrcSeg")) return;
+  setSeg($("mmSrcSeg"), "mmsrc", S.mmSrc);
+  var pick = S.mmSrc === "pick";
+  $("mmPickBox").hidden = !pick;
+  var box = $("mmChars"); box.textContent = "";
+  if(pick){
+    var L = lessonChars(S.lesson);
+    [["Lettres", LETTERS], ["Chiffres", DIGITS], ["Signes", SIGNS]].forEach(function(gr){
+      var list = gr[1].filter(function(c){ return L.indexOf(c) >= 0; });
+      if(!list.length) return;
+      var chips = h("div", {class:"chips"});
+      list.forEach(function(ch){
+        chips.appendChild(h("button", {type:"button", class:"chip pick", "aria-pressed": String(S.mmChars.indexOf(ch) >= 0), "aria-label": ch,
+          onclick:function(){
+            S.mmChars = S.mmChars.indexOf(ch) >= 0 ? S.mmChars.replace(ch, "") : S.mmChars + ch;
+            saveSettings(); renderMM();
+          }}, ch));
+      });
+      box.appendChild(h("div", {class:"pick-group"}, h("span", {text:gr[0]}), chips));
+    });
+  }
+  var n = mmPool().length;
+  $("mmNote").textContent = pick
+    ? (n ? plural(n, "caractère choisi", "caractères choisis") + " parmi les " + lessonChars(S.lesson).length + " de la leçon " + S.lesson + "." : "Choisissez au moins un caractère.")
+    : "Les " + n + " caractères de la leçon " + S.lesson + ".";
+  $("mmBtn").disabled = !n;
+}
+/* only : liste imposée (caractères manqués d’une écoute), sinon toute la leçon ou la sélection */
+function mmOpen(only){
   if(session || MM.open) return;
   readUI();
-  MM.chars = lessonChars(S.lesson); MM.open = true; MM.cur = null; MM.back = document.activeElement;
+  MM.src = Array.isArray(only) ? "missed" : S.mmSrc;
+  MM.chars = Array.isArray(only) ? only.filter(function(c, i){ return hasMorse(c) && only.indexOf(c) === i; }) : mmPool();
+  if(!MM.chars.length) return;
+  MM.open = true; MM.cur = null; MM.back = document.activeElement;
   mmReset(); mmStats();
-  $("mmSub").textContent = "Leçon " + S.lesson + ", " + plural(MM.chars.length, "caractère", "caractères") + ", " + S.cwpm + NB + "mpm";
+  $("mmSub").textContent = (MM.src === "missed" ? "Caractères manqués, leçon " : MM.src === "pick" ? "Sélection de la leçon " : "Leçon ") + S.lesson + ", " + plural(MM.chars.length, "caractère", "caractères") + ", " + S.cwpm + NB + "mpm";
   $("mm").hidden = false; document.body.style.overflow = "hidden";
   $("mmInput").value = ""; $("mmInput").focus();
   mmNext(true);
@@ -2929,7 +3623,8 @@ function mmOpen(){
 function mmSave(){
   var s = MM.stats; if(s.n < 5) return false;
   var rec = cleanRecord({src:"app", mode:"machine", speed:S.cwpm, eff:S.cwpm, acc:Math.round(s.ok/s.n*1000)/10, time:stamp(new Date()),
-    label:"Morse machine, leçon " + S.lesson, pairs:MM.pairs, id:"m" + Date.now().toString(36) + rnd(1e6).toString(36)});
+    label:"Tac au tac, " + (MM.src === "missed" ? "caractères manqués (" + MM.chars.join("") + "), " : MM.src === "pick" ? "sélection (" + MM.chars.join("") + "), " : "") + "leçon " + S.lesson, pairs:MM.pairs,
+    info:{src:MM.src, pool:MM.chars.join(""), n:s.n, ok:s.ok, err:s.err, shown:s.shown, top:topErrors(MM.pairs)}, id:"m" + Date.now().toString(36) + rnd(1e6).toString(36)});
   if(rec){ HIST.push(rec); saveHistory(); refreshHeader(); }
   return !!rec;
 }
@@ -2938,7 +3633,7 @@ function mmClose(){
   clearTimeout(MM.timer); stopAudio();
   var saved = mmSave();
   MM.open = false; $("mm").hidden = true; document.body.style.overflow = "";
-  if(saved) toast("Séance Morse machine enregistrée dans votre suivi : " + plural(MM.stats.n, "caractère", "caractères") + ", " + fmtPct(MM.stats.ok/MM.stats.n*100) + " justes du premier coup.");
+  if(saved) toast("Séance Tac au tac enregistrée dans votre suivi : " + plural(MM.stats.n, "caractère", "caractères") + ", " + fmtPct(MM.stats.ok/MM.stats.n*100) + " justes du premier coup.");
   if(MM.back && MM.back.focus) MM.back.focus();
 }
 function mmAnswer(ch){
@@ -2967,7 +3662,23 @@ function mmReveal(){
 }
 function bindMM(){
   var inp = $("mmInput");
-  $("mmBtn").addEventListener("click", mmOpen);
+  $("mmBtn").addEventListener("click", function(){ mmOpen(); });
+  $("mmCopy").addEventListener("click", function(){
+    var s = MM.stats;
+    if(!s || !s.n){ mmMsg("Aucune réponse à copier pour l’instant."); $("mmInput").focus(); return; }
+    var rec = {src:"app", mode:"machine", speed:S.cwpm, eff:S.cwpm, acc:Math.round(s.ok/s.n*1000)/10, time:stamp(new Date()), lesson:null,
+      label:"Tac au tac, " + (MM.src === "missed" ? "caractères manqués (" + MM.chars.join("") + "), " : MM.src === "pick" ? "sélection (" + MM.chars.join("") + "), " : "") + "leçon " + S.lesson,
+      pairs:MM.pairs, info:{pool:MM.chars.join(""), n:s.n, ok:s.ok, shown:s.shown}};
+    copyText(resultsDoc([sessionObj(rec)]) + "\n").then(function(ok){ mmMsg(ok ? "Résultats copiés au format JSON (" + plural(s.n, "réponse", "réponses") + ")." : "Copie automatique impossible dans ce navigateur."); $("mmInput").focus(); });
+  });
+  $("mmSrcSeg").addEventListener("click", function(e){ var b = e.target.closest("button[data-mmsrc]"); if(!b) return; S.mmSrc = b.getAttribute("data-mmsrc"); saveSettings(); renderMM(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mmpreset]"), function(b){
+    b.addEventListener("click", function(){
+      var p = b.getAttribute("data-mmpreset");
+      S.mmChars = p === "all" ? lessonChars(S.lesson).join("") : p === "none" ? "" : recentChars(S.lesson).join("");
+      saveSettings(); renderMM();
+    });
+  });
   $("mmClose").addEventListener("click", mmClose);
   $("mmReplay").addEventListener("click", function(){ mmPlay(); inp.focus(); });
   $("mmReveal").addEventListener("click", mmReveal);
@@ -2982,7 +3693,8 @@ function bindMM(){
     var v = inp.value; inp.value = "";
     if(!v) return;
     if(/\s/.test(v)){ mmPlay(); v = v.replace(/\s+/g, ""); if(!v) return; }
-    var ch = v.slice(-1).replace(/œ/g,"OE").normalize("NFC").toUpperCase();
+    var ch = foldAccents(v.slice(-1)).slice(-1);
+    if(ch === UNKNOWN){ mmReveal(); return; }
     mmAnswer(ch);
   });
   $("mm").addEventListener("click", function(e){ if(!e.target.closest("button")) inp.focus(); });
@@ -3013,7 +3725,10 @@ var KEY = {
 };
 function kDisp(c){ return K_SHOW[c] || c; }
 function kFixedU(){ return 1200 / S.keyerWpm; }
-function kActive(){ return !$("view-keyer").hidden && !REV.open && !MM.open; }
+function kActive(){ return !$("view-keyer").hidden && !REV.open && !MM.open && $("wip").hidden; }
+/* Avertissement affiché à chaque arrivée sur la page */
+function wipShow(){ $("wip").hidden = false; $("wipOk").focus(); }
+function wipHide(){ $("wip").hidden = true; var p = $("kPad"); if(p) p.scrollIntoView({block:"nearest"}); }
 
 /* ---- Son local ---- */
 function kEnsureTone(){
@@ -3182,6 +3897,8 @@ function kEmit(c){
   if(KEY.wait) return;
   var exp = KEY.target[KEY.tpos];
   KEY.out += c;
+  KEY.pairs = KEY.pairs || [];
+  KEY.pairs.push([exp, c === exp ? c : (c === K_UNKNOWN ? "*" : c)]);
   if(c === exp){
     KEY.tpos++; KEY.st.ok++;
     if(KEY.tpos >= KEY.target.length){
@@ -3384,11 +4101,13 @@ function kSave(){
   var wpm = Math.round(1200 / (S.keyerType === "straight" ? KEY.u : kFixedU()));
   var names = {chars:"caractères", groups:"groupes", words:"mots", call:"indicatif", echo:"jeu Écho", rain:"Pluie de lettres"};
   var rec = cleanRecord({src:"app", mode:"keyer", speed:clamp(wpm, 1, 100), eff:clamp(wpm, 1, 100), acc:Math.round(s.ok/n*1000)/10, time:stamp(new Date()),
-    label:"Manipulateur, " + (names[S.keyerTarget] || "libre") + ", leçon " + S.lesson, id:"k" + Date.now().toString(36) + rnd(1e6).toString(36)});
+    label:"Manipulateur, " + (names[S.keyerTarget] || "libre") + ", leçon " + S.lesson, pairs:(KEY.pairs || []).slice(-1500),
+    info:{n:n, ok:s.ok, err:s.err, targets:s.targets, pool:lessonChars(S.lesson).join(""), top:topErrors(KEY.pairs || [])}, id:"k" + Date.now().toString(36) + rnd(1e6).toString(36)});
   if(rec){ HIST.push(rec); saveHistory(); refreshHeader(); toast("Séance de manipulation enregistrée : " + plural(n, "caractère", "caractères") + ", " + fmtPct(s.ok/n*100) + " de justes."); }
-  KEY.st = {ok:0, err:0, targets:0, gaps:[]};
+  KEY.st = {ok:0, err:0, targets:0, gaps:[]}; KEY.pairs = [];
 }
 function kEnter(){
+  wipShow();
   KEY.u = S.keyerType === "straight" && S.keyerAuto && KEY.dit != null ? KEY.u : kFixedU();
   kRenderSettings(); kNewTarget(); kRenderStats();
 }
@@ -3406,6 +4125,12 @@ function kTyping(t){
   return t.tagName === "INPUT" && /^(text|search|email|url|tel|password)$/.test(t.type || "text");
 }
 function bindKeyer(){
+  $("wipOk").addEventListener("click", wipHide);
+  $("wip").addEventListener("click", function(e){ if(e.target === this) wipHide(); });
+  document.addEventListener("keydown", function(e){
+    if($("wip").hidden) return;
+    if(e.key === "Escape" || e.key === "Tab"){ e.preventDefault(); if(e.key === "Escape") wipHide(); else $("wipOk").focus(); }
+  });
   var pad = $("kPad");
   pad.addEventListener("contextmenu", function(e){ e.preventDefault(); });
   pad.addEventListener("pointerdown", function(e){
@@ -3479,18 +4204,10 @@ function bind(){
     var b = e.target.closest("button[data-src]"); if(!b || session) return;
     S.textSrc = b.getAttribute("data-src"); saveSettings(); setSeg($("textSeg"), "src", S.textSrc); updateModeUI(); updateTimeLabel(); updateStartable();
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function(b){
-    b.addEventListener("click", function(){
-      var p = b.getAttribute("data-preset");
-      var L = lessonChars(S.lesson), only = function(a){ return a.filter(function(c){ return L.indexOf(c) >= 0; }).join(""); };
-      S.custom = p === "all" ? L.join("") : p === "none" ? "" : p === "recent" ? recentChars(S.lesson).join("") : p === "letters" ? only(LETTERS) : p === "digits" ? only(DIGITS) : only(SIGNS);
-      saveSettings(); renderCustom(); updateModeUI(); updateStartable();
-    });
-  });
   $("lesson").addEventListener("change", function(){ setLesson(+$("lesson").value); });
   $("prevLesson").addEventListener("click", function(){ setLesson(S.lesson - 1); });
   $("nextLesson").addEventListener("click", function(){ setLesson(S.lesson + 1); });
-  NUM_INPUTS.concat(["noise","qsb","callPortable","textPunct"]).forEach(function(k){ $(k).addEventListener("change", function(){ readUI(); updateStartable(); }); });
+  NUM_INPUTS.concat(["noise","qsb","callPortable","callCept","textPunct"]).forEach(function(k){ $(k).addEventListener("change", function(){ readUI(); updateStartable(); }); });
   ["noiseLvl","qsbDepth","qsbDrift"].forEach(function(k){ $(k).addEventListener("input", updateOutputs); $(k).addEventListener("change", readUI); });
   $("playBtn").addEventListener("click", launch);
   $("stopBtn").addEventListener("click", stopSession);
@@ -3512,8 +4229,7 @@ function bind(){
   });
   $("missedBtn").addEventListener("click", function(){
     if(!lastResult || !lastResult.analysis.list.length) return;
-    var miss = lastResult.analysis.list.map(function(x){ return x.c; });
-    if(prepare({missed:miss})) showListen();
+    mmOpen(lastResult.analysis.list.map(function(x){ return x.c; }));
   });
   $("advanceBtn").addEventListener("click", function(){ setLesson(S.lesson + 1); if(S.mode !== "twice") S.mode = "koch"; saveSettings(); writeUI(); if(prepare(null)) showListen(); });
 
@@ -3540,6 +4256,8 @@ function bind(){
   // Suivi
   $("yearSel").addEventListener("change", function(){ renderHeat(streaks().days); });
   $("rangeSeg").addEventListener("click", function(e){ var b = e.target.closest("button[data-range]"); if(!b) return; S.trackRange = b.getAttribute("data-range"); saveSettings(); setSeg($("rangeSeg"), "range", S.trackRange); renderCurves(); });
+  $("scopeSeg").addEventListener("click", function(e){ var b = e.target.closest("button[data-scope]"); if(!b) return; S.trackScope = b.getAttribute("data-scope"); saveSettings(); setSeg($("scopeSeg"), "scope", S.trackScope); renderCurves(); });
+  $("viewSeg").addEventListener("click", function(e){ var b = e.target.closest("button[data-tview]"); if(!b) return; S.trackView = b.getAttribute("data-tview"); saveSettings(); setSeg($("viewSeg"), "tview", S.trackView); renderCurves(); });
   $("impBtn").addEventListener("click", function(){ $("impFile").click(); });
   $("impFile").addEventListener("change", function(){
     var f = this.files[0]; this.value = "";
@@ -3549,8 +4267,25 @@ function bind(){
       refreshHeader(); renderTrack();
     });
   });
-  $("expHist").addEventListener("click", function(){ saveFile("tympan-historique-" + today8() + ".json", JSON.stringify(exportHistoryData(), null, 1)); });
-  $("resumeBtn").addEventListener("click", function(){ var n = resumeLesson(); if(!n) return; S.lesson = n; saveSettings(); writeUI(); goTrain(); toast("Leçon " + n + " sélectionnée."); });
+  $("aiPrompt").addEventListener("click", function(){ copyOut(AI_PROMPT + "\n", $("aiMsg"), "Consigne copiée. Collez-la dans votre assistant, puis copiez et collez les résultats"); });
+  $("aiAll").addEventListener("click", function(){
+    if(!HIST.length){ $("aiMsg").textContent = "Aucune séance à analyser pour l’instant."; return; }
+    copyOut(JSON.stringify(aiPayload()) + "\n", $("aiMsg"), "Tous les résultats copiés" + NB + ": " + plural(HIST.length, "séance", "séances"));
+  });
+  $("aiDay").addEventListener("click", function(){
+    var t = dayResultsText();
+    if(!t){ $("aiMsg").textContent = "Aucune séance aujourd’hui."; return; }
+    var n = HIST.filter(function(r){ return r.time.slice(0,10) === dayKey(new Date()); }).length;
+    copyOut(t + "\n", $("aiMsg"), "Résultats du jour copiés" + NB + ": " + plural(n, "séance", "séances"));
+  });
+  $("resCopy").addEventListener("click", function(){
+    var t = lastResultText(); if(!t) return;
+    copyOut(t + "\n", $("resCopyMsg"), "Résultats de cet exercice copiés au format JSON");
+  });
+  $("expHist").addEventListener("click", function(){ saveFile("tympan-historique-" + today8() + ".json", exportFile("hist")); markSync(); });
+
+  // Thème clair ou sombre
+  $("themeBtn").addEventListener("click", function(){ setTheme(curTheme() === "light" ? "dark" : "light", true); });
 
   // Paramètres
   $("pCall").addEventListener("input", function(){
@@ -3572,21 +4307,49 @@ function bind(){
   $("pKeep").addEventListener("change", function(){ S.keepAlive = this.checked; saveSettings(); if(S.keepAlive){ actx(); keepAliveStart(); } else keepAliveStop(); });
   document.addEventListener("visibilitychange", function(){ if(document.hidden) keepAliveStop(); else keepAliveStart(); });
   $("testTone").addEventListener("click", function(){ playChars(STATION.call ? STATION.call.split("") : ["V","V","V"]); });
-  $("expAll").addEventListener("click", function(){
-    var data = {app:APP_NAME, version:APP_VERSION, schema:SCHEMA, exported:stamp(new Date()), station:STATION, settings:S, history:exportHistoryData(), pasted:PASTED};
-    saveFile("tympan-sauvegarde-" + today8() + ".json", JSON.stringify(data, null, 1));
+  var exportAll = function(){ saveFile("tympan-sauvegarde-" + today8() + ".json", exportFile("all")); markSync(); };
+  $("expAll").addEventListener("click", exportAll);
+  $("storeWarnExp").addEventListener("click", exportAll);
+  window.addEventListener("beforeunload", function(e){ if(STORE_FAIL[K.history]){ e.preventDefault(); e.returnValue = ""; } });
+  $("expPart").addEventListener("click", function(){
+    var since = $("expSince").value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(since)){ $("bakMsg").textContent = "Choisissez une date de début."; return; }
+    var n = HIST.filter(function(r){ return r.time.slice(0,10) >= since; }).length;
+    if(!n){ $("bakMsg").textContent = "Aucune séance depuis le " + keyToDate(since).toLocaleDateString("fr-FR") + "."; return; }
+    saveFile("tympan-depuis-" + since + ".json", exportFile("part", since)); markSync();
+    $("bakMsg").textContent = "Export partiel" + NB + ": " + plural(n, "séance", "séances") + " depuis le " + keyToDate(since).toLocaleDateString("fr-FR") + ". Importez ce fichier sur l’autre appareil avec « Fusionner une sauvegarde ».";
   });
-  $("impAllBtn").addEventListener("click", function(){ $("impAllFile").click(); });
+  armButton($("impAllBtn"), function(){ $("impAllFile").click(); });
+  $("mrgAllBtn").addEventListener("click", function(){ $("mrgAllFile").click(); });
+  $("mrgAllFile").addEventListener("change", function(){
+    var f = this.files[0]; this.value = "";
+    readJsonFile(f, function(err, data){
+      if(err){ $("bakMsg").textContent = err; return; }
+      if(!isBackup(data)){ $("bakMsg").textContent = "Ce fichier n’est pas une sauvegarde de cette application. Pour un export LCWO, utilisez l’import de la page Suivi."; return; }
+      var before = S.lesson, other = data.settings && typeof data.settings === "object" ? cleanSettings(data.settings) : null;
+      var msg = backupRecords(data) ? importHistory(data) : "Aucun historique dans la sauvegarde.";
+      if(other && other.lesson > S.lesson){ setLesson(other.lesson); saveSettings(); }
+      markSync();
+      var seen = {}; PASTED.forEach(function(ex){ seen[JSON.stringify(ex)] = 1; });
+      cleanPasted(data.pasted).forEach(function(ex){ if(!seen[JSON.stringify(ex)]) PASTED.push(ex); });
+      PASTED = cleanPasted(PASTED); sset(K.pasted, PASTED);
+      $("bakMsg").textContent = "Sauvegarde fusionnée. " + msg + (S.lesson !== before ? " Leçon en cours" + NB + ": " + S.lesson + " (la plus avancée des deux appareils)." : "");
+      writeUI(); revWriteOpts(); writeParams(); refreshHeader();
+    });
+  });
   $("impAllFile").addEventListener("change", function(){
     var f = this.files[0]; this.value = "";
     readJsonFile(f, function(err, data){
       if(err){ $("bakMsg").textContent = err; return; }
-      if(!data || typeof data !== "object" || Array.isArray(data) || (data.app !== APP_NAME && APP_OLD_NAMES.indexOf(data.app) < 0)){ $("bakMsg").textContent = "Ce fichier n’est pas une sauvegarde de cette application. Pour un export LCWO, utilisez l’import de la page Suivi."; return; }
+      if(!isBackup(data)){ $("bakMsg").textContent = "Ce fichier n’est pas une sauvegarde de cette application. Pour un export LCWO, utilisez l’import de la page Suivi."; return; }
+      if(data.partial){ $("bakMsg").textContent = "Cette sauvegarde est partielle (séances depuis le " + (/^\d{4}-\d{2}-\d{2}$/.test(String(data.since)) ? keyToDate(data.since).toLocaleDateString("fr-FR") : "?") + ") : utilisez « Fusionner une sauvegarde » pour l’ajouter sans rien effacer."; return; }
       S = cleanSettings(data.settings); saveSettings();
       STATION = cleanStation(data.station); sset(K.station, STATION);
       PASTED = cleanPasted(data.pasted); sset(K.pasted, PASTED);
-      var msg = Array.isArray(data.history) ? importHistory(data.history) : "Aucun historique dans la sauvegarde.";
-      $("bakMsg").textContent = "Sauvegarde restaurée (version " + String(data.version || "inconnue").slice(0,12) + "). " + msg;
+      HIST = []; saveHistory();
+      var msg = backupRecords(data) ? importHistory(data) : "Aucun historique dans la sauvegarde.";
+      markSync();
+      $("bakMsg").textContent = "Sauvegarde restaurée, données précédentes remplacées (version " + String(data.version || "inconnue").slice(0,12) + "). " + msg;
       writeUI(); revWriteOpts(); writeParams(); refreshHeader();
     });
   });
@@ -3598,7 +4361,7 @@ function bind(){
 }
 
 /* ================= Démarrage ================= */
-initData();
+initTheme(); initData();
 buildLessonSelect();
 writeUI();
 bind();

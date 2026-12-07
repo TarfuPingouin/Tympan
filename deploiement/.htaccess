@@ -1,0 +1,25 @@
+# Tympan 2.20.2 : configuration Apache (mod_headers requis)
+Options -Indexes -ExecCGI -Includes
+DirectoryIndex index.html
+RemoveHandler .php .phtml .cgi .pl .py .sh
+RemoveType .php .phtml
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+# Seul index.html est servi, et uniquement en lecture
+<FilesMatch "^(?!index\.html$).*">
+    Require all denied
+</FilesMatch>
+<LimitExcept GET HEAD>
+    Require all denied
+</LimitExcept>
+
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy "default-src 'none'; script-src 'sha256-cCPPmDYLU4hI19zdX6icgbTX1E4xyj7DbbWeXSFW4LE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+</IfModule>
